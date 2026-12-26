@@ -3,7 +3,8 @@
 
 import * as THREE from 'three';
 
-import { bevel, cached, capsule, CHROME, CREAM, cyl, DARK, mat, put, rbox, sph, WOOD } from '../parts';
+import { must } from '../../../core/util';
+import { bevel, cached, capsule, CHROME, CREAM, cyl, DARK, mat, put, rbox, sidesFor, sph, WOOD } from '../parts';
 
 /** Polished brass: hinges, rims, feet and handles. */
 export const BRASS = 0xc79a4c;
@@ -31,15 +32,66 @@ function footToRim(outline: readonly (readonly [number, number])[]) {
   );
 }
 
-/** A shape turned on a lathe from its outline, as (across, up) pairs, given either way along. */
+/** How far a turned outline may be cut short of its curve, in meters, and how far its shading may turn unevenly. */
+const TRUE_TO = 0.0015;
+const EVEN_TO = Math.cos((14 * Math.PI) / 180);
+
+/**
+ * Which points of a fine outline to keep, so that the straight runs between them stay true to it and shade as it does:
+ * many round a bead or a lip, two along a plain shaft. `normals` are the outline's own, a pair for each point.
+ */
+function worthKeeping(points: readonly THREE.Vector2[], normals: readonly THREE.Vector2[]): number[] {
+  const kept = [0];
+  const [a, b, on, facing] = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
+  /** Keep whatever is wanted between two kept points, and the second of them. */
+  const between = (i: number, j: number) => {
+    const [p, q, np, nq] = [points[i], points[j], normals[i], normals[j]];
+    if (!p || !q || !np || !nq) return;
+    let [worst, at] = [1, -1];
+    for (let k = i + 1; k < j; k++) {
+      const [point, normal] = [points[k], normals[k]];
+      if (!point || !normal) continue;
+      const long = a.subVectors(q, p).lengthSq();
+      const t = long > 0 ? Math.min(1, Math.max(0, b.subVectors(point, p).dot(a) / long)) : 0;
+      const off = on.lerpVectors(p, q, t).distanceTo(point) / TRUE_TO;
+      const turned = (1 - facing.lerpVectors(np, nq, t).normalize().dot(normal)) / (1 - EVEN_TO);
+      if (Math.max(off, turned) > worst) [worst, at] = [Math.max(off, turned), k];
+    }
+    if (at > 0) {
+      between(i, at);
+      between(at, j);
+    } else kept.push(j);
+  };
+  between(0, points.length - 1);
+  return kept;
+}
+
+/**
+ * A shape turned on a lathe from its outline, as (across, up) pairs, given either way along. The outline is smoothed,
+ * then only the rings that show are kept, with the smooth outline's own shading.
+ */
 export const lathe = (key: string, outline: readonly (readonly [number, number])[], seg = 28) =>
   cached(`lathe|${key}`, () => {
     const up = footToRim(outline) ? outline : [...outline].reverse();
-    const smooth = new THREE.SplineCurve(up.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(outline.length * 5);
-    return new THREE.LatheGeometry(
-      smooth.map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)),
-      seg,
+    const smooth = new THREE.SplineCurve(up.map(([x, y]) => new THREE.Vector2(x, y)))
+      .getPoints(outline.length * 5)
+      .map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
+    // the first of the fine shape's sides holds each point's normal, facing along z: (0, across, up) as x, y and z
+    const fine = new THREE.LatheGeometry(smooth, 3).getAttribute('normal');
+    const normals = smooth.map((_, i) => new THREE.Vector2(fine.getZ(i), fine.getY(i)));
+    const kept = worthKeeping(smooth, normals);
+    const widest = Math.max(...smooth.map((p) => p.x));
+    const shape = new THREE.LatheGeometry(
+      kept.map((i) => must(smooth[i], 'a kept point')),
+      sidesFor(widest, seg),
     );
+    const to = shape.getAttribute('normal');
+    for (let i = 0; i < to.count; i++) {
+      const n = must(normals[must(kept[i % kept.length], 'a ring')], 'its normal');
+      const angle = (Math.floor(i / kept.length) / (to.count / kept.length - 1)) * Math.PI * 2;
+      to.setXYZ(i, n.x * Math.sin(angle), n.y, n.x * Math.cos(angle));
+    }
+    return shape;
   });
 
 /** A turned bottle: a shouldered body, a neck and a stopper, with a paper label round it. */

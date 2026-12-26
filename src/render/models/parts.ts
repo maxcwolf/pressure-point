@@ -24,6 +24,8 @@
 //   names it stands proud of the body (up, or out to the front), and is not a flat disc lying where a ring should stand.
 // - Cost. An item's still parts are drawn as one, whatever their colors and roughness (`merge.ts`), but for cloth, small
 //   parts that cast no shadow, and every glow and see-through part. Small detail is `bevel`, not `rbox`.
+//   The shapes here take fewer sides the smaller they are (`sidesFor`), as a frame drawn without a graphics card costs
+//   what its triangles do.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -147,9 +149,26 @@ export function carried(kind: Surface): THREE.MeshStandardMaterial {
 /** What to draw in place of a shape seen from afar: its stand-in with fewer sides, or else the shape itself. */
 export const farShape = (shape: THREE.BufferGeometry) => farShapes.get(shape) ?? shape;
 
+/**
+ * How far a shape's flats may fall inside the curve they stand for, in meters: under half a pixel zoomed right in. The
+ * sides a round shape is asked for are the most it gets, and a small one gets fewer, as many as this takes, so a knob
+ * costs a tenth of what a globe does.
+ */
+const TRUE_TO = 0.0025;
+
+/** How many sides a round shape of this radius needs, of the most it may have. */
+export const sidesFor = (r: number, most: number) =>
+  Math.min(most, Math.max(8, Math.ceil(Math.PI / Math.acos(1 - Math.min(1, TRUE_TO / Math.max(r, 1e-6))))));
+
+/** How many steps a box's corner is rounded in: a fine corner in one or two, a broad one in three. */
+const stepsFor = (r: number) => (r <= 0.015 ? 1 : r <= 0.05 ? 2 : 3);
+
 /** A shared rounded box geometry. */
 export const rbox = (w: number, h: number, d: number, r = 0.05) =>
-  cached(`b${w}|${h}|${d}|${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)));
+  cached(`b${w}|${h}|${d}|${r}`, () => {
+    const round = Math.min(r, w / 2, h / 2, d / 2);
+    return new RoundedBoxGeometry(w, h, d, stepsFor(round), round);
+  });
 
 /**
  * A shared box for small detail, its edges only beveled, for corners too fine to tell from round ones: a sixth of the
@@ -175,11 +194,14 @@ export const soft = (w: number, h: number, d: number) => rbox(w, h, d, corner(w,
 
 /** A shared cylinder or cone geometry. */
 export const cyl = (rt: number, rb: number, h: number, seg = 18) =>
-  cached(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg));
+  cached(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, sidesFor(Math.max(rt, rb), seg)));
 
 /** A shared sphere geometry. */
 export const sph = (r: number, seg = 18) =>
-  cached(`s${r}|${seg}`, () => new THREE.SphereGeometry(r, seg, Math.ceil(seg * 0.7)));
+  cached(`s${r}|${seg}`, () => {
+    const sides = sidesFor(r, seg);
+    return new THREE.SphereGeometry(r, sides, Math.ceil(sides * 0.7));
+  });
 
 /** A shared icosahedron geometry. */
 export const ico = (r: number) => cached(`i${r}`, () => new THREE.IcosahedronGeometry(r, 1));
@@ -199,7 +221,11 @@ export const blob = (r: number) =>
   });
 
 /** A shared torus geometry. */
-export const torus = (r: number, t: number) => cached(`t${r}|${t}`, () => new THREE.TorusGeometry(r, t, 10, 24));
+export const torus = (r: number, t: number) =>
+  cached(
+    `t${r}|${t}`,
+    () => new THREE.TorusGeometry(r, t, Math.max(6, sidesFor(t, 10)), Math.max(16, sidesFor(r, 24))),
+  );
 
 /**
  * A shared open bowl, turned on a lathe so its inside shades darker than its rim: `r` across the rim, `h` deep, with
@@ -225,7 +251,10 @@ export const bowl = (r: number, h: number, t = 0.025, seg = 24) =>
 
 /** A shared capsule geometry. */
 export const capsule = (r: number, len: number) =>
-  cached(`k${r}|${len}`, () => new THREE.CapsuleGeometry(r, len, 6, 14));
+  cached(
+    `k${r}|${len}`,
+    () => new THREE.CapsuleGeometry(r, len, r <= 0.012 ? 2 : r <= 0.03 ? 3 : r <= 0.06 ? 4 : 6, sidesFor(r, 14)),
+  );
 
 /** A tube along a smooth line through points, made once under a name and shared. */
 export const tube = (key: string, points: readonly (readonly [number, number, number])[], r: number) =>
