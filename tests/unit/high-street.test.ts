@@ -8,6 +8,7 @@ import { footprintOf } from '../../src/core/footprint';
 import { lotWidth } from '../../src/core/land';
 import { buildScenery, streetLamps, streetOpenings } from '../../src/render/scenery';
 import { SETTINGS } from '../../src/render/setting';
+import { SIGN_REACH, signSpot } from '../../src/render/sign';
 
 const willow = CENTERS.willow;
 const fp = footprintOf(willow.plot);
@@ -25,6 +26,11 @@ describe('the high street', () => {
     expect(openings.some(([a, b]) => a <= fp.door[0] && b >= fp.door[1] + 1)).toBe(true);
     for (const r of plots.filter((p) => p.y1 >= SIDEWALK_Y - 2))
       expect(openings.some(([a, b]) => a <= r.x0 && b >= r.x1 + 1)).toBe(true);
+  });
+
+  it('leaves the sign and its shrubs clear of the hedges', () => {
+    const { x } = signSpot(fp);
+    expect(streetOpenings(fp, plots).some(([a, b]) => a <= x - SIGN_REACH && b >= x + SIGN_REACH)).toBe(true);
   });
 
   it('keeps its lamp posts off the lot and clear of every opening', () => {

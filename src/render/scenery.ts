@@ -26,7 +26,7 @@ import { buildForest, type TreeSpot, trunkHeight } from './models/tree';
 import { shellStretches } from './outer-walls';
 import { LAWN, type Setting, type SETTINGS } from './setting';
 import { H_LOW, hash, OUTER_HT, OUTER_T, SHELL_TRIM } from './shared';
-import { signSpot } from './sign';
+import { SIGN_REACH, signSpot } from './sign';
 import { onStorefront } from './storefront';
 import { buildFarm, buildVillage, FARM_Z, inFarm, inVillage } from './surroundings/country';
 import { buildBeds, buildStreet } from './surroundings/grounds';
@@ -96,7 +96,7 @@ function buildSetting(
   // drawn Plain, paving carries the floor's slabs on past the lot; any other ground is plain
   else plainLawn(LAWN, colors.kind === 'paving' ? pavingMap(width / 2 - 200, H / 2 + 200) : null);
 
-  scene.add(buildSign(fp));
+  scene.add(buildSign(fp, setting));
 
   if (setting === 'downtown') {
     scene.add(buildDowntown(fp, width, plots));
@@ -140,9 +140,9 @@ function buildSetting(
   return scene;
 }
 
-/** The sign on the front lawn, painted on both faces, so it reads from the north as well as from the street. */
-export function buildSign(fp: Footprint): THREE.Group {
-  const sign = buildLawnSign();
+/** The sign on the front lawn, its name toward the street, with a bed of shrubs at each post. */
+export function buildSign(fp: Footprint, setting: keyof typeof SETTINGS): THREE.Group {
+  const sign = buildLawnSign(setting);
   const spot = signSpot(fp);
   sign.position.set(spot.x, 0, spot.z);
   sign.rotation.y = spot.angle;
@@ -321,7 +321,7 @@ const STREET_REACH = 30;
 
 /**
  * A high street round the lot: the road and its pavements run on past it, with a pavement along the far side too,
- * hedges on a low wall along the back of the near pavement, broken for the path to the door and for every plot that
+ * hedges on a low wall along the back of the near pavement, broken for the sign, the path to the door and every plot that
  * reaches the street, and lamp posts along the kerb. None stands along the lot's own frontage, which the opening view
  * looks over, so the way in stays clear.
  */
@@ -361,9 +361,12 @@ function buildHighStreet(fp: Footprint, width: number, plots: readonly Rect[]): 
   return g;
 }
 
-/** Where a high street's hedges break, from x to x, in order: the path to the door, and each plot reaching the street. */
+/**
+ * Where a high street's hedges break, from x to x, in order: from the sign, which stands with its shrubs where the
+ * hedge would hide them, to the far side of the path to the door, and each plot reaching the street.
+ */
 export function streetOpenings(fp: Footprint, plots: readonly Rect[]): [number, number][] {
-  const openings: [number, number][] = [[fp.door[0] - 0.5, fp.door[1] + 1.5]];
+  const openings: [number, number][] = [[signSpot(fp).x - SIGN_REACH, fp.door[1] + 1.5]];
   for (const r of plots) if (r.y1 >= SIDEWALK_Y - 2) openings.push([r.x0 - 0.5, r.x1 + 1.5]);
   return openings.sort((p, q) => p[0] - q[0]);
 }
