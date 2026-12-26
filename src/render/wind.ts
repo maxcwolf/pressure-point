@@ -114,53 +114,6 @@ export function swayShadows(root: THREE.Object3D) {
   });
 }
 
-/** Which face of a part casts its shadow, by the face it is drawn with, as three.js's shadow pass has it. */
-const SHADOW_SIDE: Record<THREE.Side, THREE.Side> = {
-  [THREE.FrontSide]: THREE.BackSide,
-  [THREE.BackSide]: THREE.FrontSide,
-  [THREE.DoubleSide]: THREE.DoubleSide,
-};
-
-/**
- * Build now, drawn Full, the programs every part under a root that sways is drawn with, and its shadow: the leaves of
- * trees bare in winter and the flowers come out only in spring, and building their programs then would stall that
- * frame. The shadows' are built as the sun's shadow pass would build them, into a picture of their own, in each part's
- * depth material set up as that pass sets it up.
- */
-export function warmSwaying(
-  renderer: THREE.WebGLRenderer,
-  camera: THREE.Camera,
-  scene: THREE.Scene,
-  root: THREE.Object3D,
-) {
-  if (!fancy()) return;
-  renderer.compile(root, camera, scene);
-  const casters: THREE.Mesh[] = [];
-  root.traverse((o) => {
-    const mesh = o as Partial<THREE.Mesh> & THREE.Object3D;
-    if (mesh.isMesh && mesh.castShadow && mesh.customDepthMaterial && !Array.isArray(mesh.material))
-      casters.push(mesh as THREE.Mesh);
-  });
-  if (!casters.length) return;
-  const was = renderer.getRenderTarget();
-  const picture = new THREE.WebGLRenderTarget(1, 1);
-  renderer.setRenderTarget(picture);
-  for (const mesh of casters) {
-    const own = mesh.material as THREE.Material;
-    const depth = mesh.customDepthMaterial as THREE.MeshDepthMaterial;
-    depth.side = own.shadowSide ?? SHADOW_SIDE[own.side];
-    // the part alone, not what hangs from it, which is drawn into the screen, not a picture of its own
-    const kids = mesh.children;
-    mesh.children = [];
-    mesh.material = depth;
-    renderer.compile(mesh, camera, scene);
-    mesh.material = own;
-    mesh.children = kids;
-  }
-  renderer.setRenderTarget(was);
-  picture.dispose();
-}
-
 /**
  * Move the wind's clock on to `t` seconds, easing its strength toward a storm's if one blows. A player who asks for
  * less motion gets a still day.

@@ -3,9 +3,12 @@
 
 import { doorstep, type Footprint } from '../core/footprint';
 
-/** Half the sign board's width, and how far out from its middle each leg stands. */
+/** Half the sign's width, how far out from its middle each post stands, and how tall it is at the top of its arch. */
 export const SIGN_HALF = 1.6;
-export const SIGN_LEG = 1.3;
+export const SIGN_LEG = 1.43;
+export const SIGN_TOP = 1.75;
+/** How far either way from its middle the ground is kept clear for the sign and the shrubs at its posts. */
+export const SIGN_REACH = 2.1;
 
 /** The sign's middle on the ground, and how far it is turned toward the street. */
 export interface SignSpot {

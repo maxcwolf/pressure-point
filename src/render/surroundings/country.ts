@@ -88,36 +88,42 @@ const SMOKE = new THREE.MeshStandardMaterial({
   depthWrite: false,
 });
 
-/** Smoke from a chimney: puffs that rise, swell and drift off downwind, one after another. */
-function smoke(x: number, y: number, z: number, seed: number): THREE.InstancedMesh {
+/** Smoke from every chimney, in one draw: puffs that rise, swell and drift off downwind, one after another. */
+function smoke(chimneys: readonly { at: THREE.Vector3; seed: number }[]): THREE.InstancedMesh {
   const n = 7;
+  const list = chimneys.flatMap((c) => Array.from({ length: n }, (_, i) => ({ ...c, i })));
   const puffs = copies(
-    sph(0.16, 10),
+    sph(0.16, 8),
     SMOKE,
-    Array.from({ length: n }, () => ({ x, y, z })),
+    list.map(({ at }) => ({ x: at.x, y: at.y, z: at.z })),
     false,
   );
   puffs.receiveShadow = false;
   puffs.frustumCulled = false;
-  const at = new THREE.Matrix4();
+  const place = new THREE.Matrix4();
   moves(puffs, (t) => {
-    for (let i = 0; i < n; i++) {
+    list.forEach(({ at, seed, i }, k) => {
       const u = (t * 0.14 + i / n + seed * 0.37) % 1;
       const size = (0.45 + u * 1.7) * Math.min(1, u * 8) * Math.min(1, (1 - u) * 3);
-      at.makeScale(size, size, size).setPosition(
-        x + u * u * 1.5 + Math.sin(t * 0.7 + i) * 0.08 * u,
-        y + u * 2.1,
-        z + Math.cos(t * 0.5 + i * 2) * 0.1 * u,
-      );
-      puffs.setMatrixAt(i, at);
-    }
+      place
+        .makeScale(size, size, size)
+        .setPosition(
+          at.x + u * u * 1.5 + Math.sin(t * 0.7 + i) * 0.08 * u,
+          at.y + u * 2.1,
+          at.z + Math.cos(t * 0.5 + i * 2) * 0.1 * u,
+        );
+      puffs.setMatrixAt(k, place);
+    });
     puffs.instanceMatrix.needsUpdate = true;
   });
   return puffs;
 }
 
-/** A cottage facing +z: plastered walls on a stone foot, a tiled roof, a porch over the door, and a chimney. */
-function cottage(seed: number): THREE.Group {
+/**
+ * A cottage facing +z: plastered walls on a stone foot, a tiled roof, a porch over the door, and a chimney; and where
+ * its smoke comes from, once it is stood where it goes.
+ */
+function cottage(seed: number): { home: THREE.Group; chimney: () => { at: THREE.Vector3; seed: number } } {
   const g = new THREE.Group();
   const look = COTTAGES[seed % COTTAGES.length] ?? COTTAGES[0];
   const [w, d, h, rise] = [3.5 + (seed % 3) * 0.45, 2.9, 1.75, 1.45];
@@ -166,9 +172,12 @@ function cottage(seed: number): THREE.Group {
     put(g, leafBall(2 + (i % 3), 26, 0.9, 0.5), mat(0x4f8f46, 0.75), x, 0.16, z).scale.setScalar(0.17);
     put(g, sph(0.05, 8), mat([0xf08fa6, 0xffd36b, 0xf6f1ff, 0xd9584a][i % 4] ?? CREAM, 0.7), x, 0.35, z + 0.05);
   }
-  const puffs = smoke(cx, h + rise + 0.9, -0.3, seed);
-  g.add(puffs);
-  return g;
+  /** Where the smoke comes from, in the scenery's own space. */
+  const chimney = () => {
+    g.updateMatrix();
+    return { at: new THREE.Vector3(cx, h + rise + 0.9, -0.3).applyMatrix4(g.matrix), seed };
+  };
+  return { home: g, chimney };
 }
 
 const CREEK_COLOR = /* glsl */ `
@@ -278,7 +287,7 @@ function creek(x0: number, x1: number): THREE.Group {
       }
     if (i % 5 === 0) pads.push({ x, y: 0.004, z: creekAt(x) + s * 0.7, sx: 0.7 + c * 0.7, sy: 1, ry: a * 40 });
   }
-  g.add(copies(sph(1, 9), mat(WHITE, 0.95), stones), copies(cyl(0.004, 0.018, 1, 5), mat(0x6d9a4a, 0.8), reeds));
+  g.add(copies(sph(1, 7), mat(WHITE, 0.95), stones), copies(cyl(0.004, 0.018, 1, 5), mat(0x6d9a4a, 0.8), reeds));
   g.add(
     copies(capsule(0.028, 0.12), mat(0x6f4a2c, 0.9), heads, false),
     copies(cyl(0.17, 0.17, 0.012, 14), mat(0x4f9a52, 0.6), pads, false),
@@ -336,30 +345,20 @@ const strand = () =>
       for (let k = 0; k < 2; k++) {
         const a = i * 2.4 + k * Math.PI;
         const [dx, dz] = [Math.cos(a), Math.sin(a)];
-        const [px, pz] = [-dz * 0.034, dx * 0.034];
+        const [px, pz] = [-dz * 0.042, dx * 0.042];
+        // a leaf in one triangle, its broad end by the stem, tucked under the leaf above
         at.push(
-          0,
-          y + 0.03,
-          0,
-          dx * size * 0.4 + px,
-          y - size * 0.5,
-          dz * size * 0.4 + pz,
+          dx * size * 0.12 + px,
+          y - size * 0.1,
+          dz * size * 0.12 + pz,
           dx * size * 0.5,
           y - size * 1.25,
           dz * size * 0.5,
+          dx * size * 0.12 - px,
+          y - size * 0.1,
+          dz * size * 0.12 - pz,
         );
-        at.push(
-          0,
-          y + 0.03,
-          0,
-          dx * size * 0.5,
-          y - size * 1.25,
-          dz * size * 0.5,
-          dx * size * 0.4 - px,
-          y - size * 0.5,
-          dz * size * 0.4 - pz,
-        );
-        for (let v = 0; v < 6; v++) up.push(dx * 0.7, 0.55, dz * 0.7);
+        for (let v = 0; v < 3; v++) up.push(dx * 0.7, 0.55, dz * 0.7);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -480,7 +479,7 @@ function meadow(x0: number, x1: number, z0: number, z1: number, clear: (x: numbe
           color: [0xffffff, 0xf7c948, 0xe8607a, 0x9f86dc][Math.floor(drift * 3 + i) % 4] ?? WHITE,
         });
   }
-  g.add(copies(grassClump(3), LONG_GRASS, blades, false), copies(sph(0.05, 7), BLOSSOM, blooms, false));
+  g.add(copies(grassClump(3), LONG_GRASS, blades, false), copies(sph(0.05, 5), BLOSSOM, blooms, false));
   return g;
 }
 
@@ -518,12 +517,14 @@ export function buildVillage(width: number): THREE.Group {
       put(g, rbox(1.35, 0.02, z1 - z0, 0.008), lane, x, -0.022, (z0 + z1) / 2).receiveShadow = true;
   }
   put(g, rbox(width + 44, 0.02, 1.35, 0.008), lane, width / 2, -0.021, CREEK.z - 4.6);
-  homes.forEach(({ x, z, turn }, i) => {
-    const home = cottage(i);
+  const chimneys = homes.map(({ x, z, turn }, i) => {
+    const { home, chimney } = cottage(i);
     home.position.set(x, 0, z);
     home.rotation.y = turn;
     g.add(home);
+    return chimney();
   });
+  g.add(smoke(chimneys));
   const spots = [];
   for (let i = 0, x = -14; x < width + 14; i++, x += 6.9) {
     const at = x + hash(i, 61) * 2;
@@ -911,13 +912,13 @@ export function buildFarm(width: number): THREE.Group {
   const mill = windmill();
   mill.position.set(width * 0.2 + 2.6, 0, FARM_Z - 8.4);
   mill.rotation.y = 0.35;
-  const house = cottage(2);
+  const { home: house, chimney } = cottage(2);
   house.position.set(width * 0.7, 0, FARM_Z - 14);
   house.scale.setScalar(1.2);
   const plow = tractor();
   plow.position.set(width * 0.42 + 0.8, 0, FARM_Z - 2.7);
   plow.rotation.y = 1.25;
-  g.add(mill, house, plow);
+  g.add(mill, house, plow, smoke([chimney()]));
   const flock = [];
   for (let i = 0; i < 11; i++)
     flock.push({ x: sx0 + 3 + hash(i, 81) * (sx1 - sx0 - 5), z: fz1 - 1.6 - hash(i, 82) * 7.5, seed: i });
