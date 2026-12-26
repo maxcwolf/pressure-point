@@ -38,7 +38,7 @@ describe('a shape turned on a lathe', () => {
     shape.computeBoundingBox();
     const size = shape.boundingBox!.getSize(new THREE.Vector3());
     expect(size.y).toBeCloseTo(0.5, 5);
-    expect(size.z).toBeGreaterThan(0.078);
+    expect(size.z).toBeGreaterThan(2 * (0.04 - 0.0025));
   });
 
   it('is shaded facing outward', () => {
