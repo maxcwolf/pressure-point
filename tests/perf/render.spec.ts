@@ -60,9 +60,10 @@ test.describe('performance', () => {
     // before the still parts of items were, about 410 while every small part cast a shadow, and about 1090 before the
     // lawn's trees were instanced
     expect(info.calls).toBeLessThan(200);
-    // a new game opens in winter, among bare trees: about 235,000 when this was written, and about 1,190,000 while each
-    // tree's branches were the models' smooth capsules, which more than doubled the time a frame took
-    expect(info.triangles).toBeLessThan(400_000);
+    // a new game opens in winter, among bare trees: about 235,000 when this was written, about 1,190,000 while each
+    // tree's branches were the models' smooth capsules, which more than doubled the time a frame took, and about 680,000
+    // since the village and its creek were built behind the lot (920,000 before their finest edges were left square)
+    expect(info.triangles).toBeLessThan(750_000);
   });
 
   test('draws a crowd in hardly more draw calls than a few people', async ({ game, page }) => {

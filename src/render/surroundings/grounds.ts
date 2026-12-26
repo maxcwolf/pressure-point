@@ -84,7 +84,7 @@ export function buildBeds(fp: Footprint, clear: readonly Rect[], setting: keyof 
       }
     }
   if (shrubs.length) g.add(copies(crownOf(9, 7, 11), SHRUB, shrubs));
-  if (blooms.length) g.add(copies(sph(1, 8), BLOSSOM, blooms, false));
+  if (blooms.length) g.add(copies(sph(1, 5), BLOSSOM, blooms, false));
   if (grass.length) g.add(copies(grassClump(2), LONG_GRASS, grass, false));
   return bake(g);
 }
@@ -111,8 +111,13 @@ function car(color: number, tall: boolean, boards: boolean): { root: THREE.Group
     put(root, rbox(0.6, 0.09, 0.56, 0.04), paint, -0.08, 0.7, 0);
   }
   for (const z of [-0.22, 0.22]) {
-    put(root, sph(0.065, 14), mat(0xfff2cf, 0.3, 1.5), 0.73, 0.35, z).scale.x = 0.5;
-    put(root, sph(0.05, 12), mat(0xe5383b, 0.3, 0.9), -0.74, 0.36, z).scale.x = 0.5;
+    for (const lamp of [
+      put(root, sph(0.065, 10), mat(0xfff2cf, 0.3, 1.5), 0.73, 0.35, z),
+      put(root, sph(0.05, 10), mat(0xe5383b, 0.3, 0.9), -0.74, 0.36, z),
+    ]) {
+      lamp.scale.x = 0.5;
+      lamp.castShadow = false;
+    }
   }
   put(root, capsule(0.03, 0.5), mat(CHROME, 0.25), 0.76, 0.22, 0).rotation.x = Math.PI / 2;
   put(root, capsule(0.03, 0.5), mat(CHROME, 0.25), -0.76, 0.22, 0).rotation.x = Math.PI / 2;
@@ -120,7 +125,10 @@ function car(color: number, tall: boolean, boards: boolean): { root: THREE.Group
   for (const x of [-0.46, 0.46]) {
     const axle = joint(new THREE.Group());
     for (const z of [-0.31, 0.31]) {
-      put(axle, cyl(0.15, 0.15, 0.12, 20), mat(0x23262c, 0.8), 0, 0, z).rotation.x = Math.PI / 2;
+      const tire = put(axle, cyl(0.15, 0.15, 0.12, 20), mat(0x23262c, 0.8), 0, 0, z);
+      tire.rotation.x = Math.PI / 2;
+      // its shadow would fall inside the car's
+      tire.castShadow = false;
       put(axle, cyl(0.08, 0.08, 0.13, 14), mat(CHROME, 0.3), 0, 0, z).rotation.x = Math.PI / 2;
       put(axle, soft(0.1, 0.03, 0.135), mat(0x8b939d, 0.4), 0, 0, z);
     }

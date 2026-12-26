@@ -260,7 +260,7 @@ export const grassClump = (seed: number) =>
         lean: 0.15 + 0.4 * (i / 11),
         bend: 0.8,
         fold: 0.3,
-        steps: 3,
+        steps: 2,
       });
     }
     return sheet.shape();

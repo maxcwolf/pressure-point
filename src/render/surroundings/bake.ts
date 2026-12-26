@@ -30,6 +30,17 @@ const paintFor = (roughness: number) =>
 
 const size = new THREE.Vector3();
 
+/** How big a thing that moves must be, in meters, to be baked in more than one paint: a car, a wheel or a duck is not. */
+const MANY_PAINTS = 1.6;
+
+/** Parts to be baked into one shape: the paint they take, whether they cast a shadow, and their shapes in place. */
+interface Bucket {
+  paint: number;
+  shadow: boolean;
+  parts: THREE.Mesh[];
+  shapes: THREE.BufferGeometry[];
+}
+
 /** Whether a part is one plain color, so its color can go into its corners. */
 function plain(o: THREE.Object3D): o is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
   if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || movesAlone(o) || o.children.length)
@@ -74,10 +85,7 @@ export function bake<O extends THREE.Object3D>(root: O, halos = false): O {
     if (o !== root && movesAlone(o) && !(o instanceof THREE.Mesh)) anchors.push(o);
   });
   for (const anchor of anchors) {
-    const buckets = new Map<
-      string,
-      { paint: number; shadow: boolean; parts: THREE.Mesh[]; shapes: THREE.BufferGeometry[] }
-    >();
+    const buckets = new Map<string, Bucket>();
     const into = anchor.matrixWorld.clone().invert();
     /** Gather the parts that stay put in this anchor. */
     const gather = (o: THREE.Object3D) => {
@@ -94,6 +102,7 @@ export function bake<O extends THREE.Object3D>(root: O, halos = false): O {
       } else for (const c of o.children) if (!movesAlone(c)) gather(c);
     };
     gather(anchor);
+    if (anchor !== root) onePaint(buckets);
     for (const { paint, shadow, parts, shapes } of buckets.values()) {
       const mesh = new THREE.Mesh(must(mergeGeometries(shapes), 'the surroundings baked'), PAINTS[paint]);
       mesh.castShadow = shadow;
@@ -110,6 +119,28 @@ export function bake<O extends THREE.Object3D>(root: O, halos = false): O {
   });
   lights(root, halos);
   return root;
+}
+
+/** Lay all of something small that moves into the paint of its biggest part, so it is drawn in one go. */
+function onePaint(buckets: Map<string, Bucket>) {
+  const all = [...buckets.values()];
+  const whole = new THREE.Box3();
+  let [most, paint] = [0, 0];
+  for (const b of all)
+    for (const shape of b.shapes) {
+      const box = must(shape.boundingBox, 'its box');
+      whole.union(box);
+      const { x, y, z } = box.getSize(size);
+      if (x * y * z > most) [most, paint] = [x * y * z, b.paint];
+    }
+  if (all.length < 2 || Math.max(...whole.getSize(size).toArray()) > MANY_PAINTS) return;
+  buckets.clear();
+  buckets.set('one', {
+    paint,
+    shadow: all.some((b) => b.shadow),
+    parts: all.flatMap((b) => b.parts),
+    shapes: all.flatMap((b) => b.shapes),
+  });
 }
 
 /** Merge what gives light in each thing that moves, and in what keeps still, and say whether it is to have a halo. */
