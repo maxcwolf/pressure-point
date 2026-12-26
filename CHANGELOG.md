@@ -2,7 +2,7 @@
 
 Each release's notes are taken from its section here. Keep them short.
 
-## Unreleased
+## v0.37.1
 
 - **Room corners hold still.** Where a door stood in the corner of a room, and where wallpaper, windows or the trims of two rooms met, the wall flickered between two colors as the camera moved. It no longer does.
 - **The traffic keeps the game's time.** The cars, boats, ducks, sheep and the wheel on the pier stop while the game is paused and hurry when it does. The wind, the waves and the smoke go on.
