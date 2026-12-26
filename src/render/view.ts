@@ -15,6 +15,7 @@ import { GagClock } from './gags/clock';
 import { GlowLayer } from './glow';
 import { HalosLayer } from './halos';
 import { Heatmap, type HeatTile, type Palette } from './heatmap';
+import { IndoorLight } from './indoor-light';
 import { ItemsLayer } from './items';
 import { JuiceLayer } from './juice';
 import { LandLayer } from './land';
@@ -36,7 +37,8 @@ import { softRadius } from './soft-shadows';
 import { StorefrontLayer } from './storefront';
 import { nearSides, type Turn } from './turn';
 import { VibesLayer } from './vibes';
-import { warmSwaying, windRestyled } from './wind';
+import { warm } from './warm';
+import { windRestyled } from './wind';
 
 /** Room for the size of the picture the renderer draws, asked for each frame. */
 const drawn = new THREE.Vector2();
@@ -94,6 +96,8 @@ export class View {
   private juice: JuiceLayer;
   /** The halos round whatever gives light, items and the lamps by the entrances and along the streets, drawn Full. */
   private glow: GlowLayer;
+  /** The light inside the building, drawn Full. */
+  private indoors: IndoorLight;
   private floor: Floor;
   readonly rooms: RoomsLayer;
   private items: ItemsLayer;
@@ -133,6 +137,7 @@ export class View {
     this.lights = addLights(this.scene);
     lightSetting(this.lights, settingOf(sim.s).light);
     this.glow = new GlowLayer(this.scene);
+    this.indoors = new IndoorLight(this.scene, sim);
 
     this.rig = new CameraRig(sim.world.building, sim.world.w);
     this.outdoors = new OutdoorsLayer(this.scene, sim);
@@ -192,8 +197,7 @@ export class View {
   private warmUp() {
     this.warmed = true;
     if (!fancy()) return;
-    for (const batch of this.juice.batches) this.renderer.compile(batch, this.rig.camera, this.scene);
-    warmSwaying(this.renderer, this.rig.camera, this.scene, this.scenery);
+    warm(this.renderer, this.scene, this.rig.camera, [...this.juice.batches, this.scenery]);
   }
 
   /** Fit the canvas and camera to the window. */
@@ -286,7 +290,8 @@ export class View {
 
   /**
    * Draw the scene Full or Plain from now on: the sun's shadows, the swaying materials, the scenery, the building's
-   * walls, the floor, the rooms and the items are all built again for it, once, and the halos with them.
+   * walls, the floor, the rooms, the items and the light indoors are all built again for it, once, and the halos with
+   * them.
    */
   setGraphics(g: Graphics) {
     drawGraphics(g);
@@ -297,9 +302,10 @@ export class View {
     this.growScenery();
     this.shellKey = '';
     this.buildShell();
-    this.floor.draw();
+    this.floor.restyle();
     this.rooms.rebuild();
     this.items.rebuild();
+    this.indoors.restyle();
     this.warmed = false;
   }
 
@@ -313,6 +319,7 @@ export class View {
       this.growScenery();
       this.buildShell();
       this.floor.draw();
+      this.indoors.changed();
       this.rooms.sync();
       const landed = this.items.sync();
       if (!loading && !this.rig.reduceMotion())
@@ -344,8 +351,9 @@ export class View {
     if (lightScene(this.lights, this.sim.s, dt)) this.floor.draw();
     placeSun(this.lights.sun, this.rig.target, shadowReach(this.rig.dist));
     if (this.drawing) {
-      if (!this.warmed) this.warmUp();
       this.floor.ready();
+      this.indoors.ready(this.lights);
+      if (!this.warmed) this.warmUp();
       this.renderer.render(this.scene, this.rig.camera);
     } else {
       // what drawing would have done along the way, so clicks still find what is where
@@ -358,6 +366,7 @@ export class View {
   snapshot(width = 320, height = 200): string {
     // drawn afresh so the picture is taken before the browser clears the canvas, and at noon, whatever the hour
     this.floor.ready();
+    this.indoors.ready(this.lights);
     atNoon(this.lights, this.sim.s, () => this.renderer.render(this.scene, this.rig.camera));
     const out = Object.assign(document.createElement('canvas'), { width, height });
     const src = this.renderer.domElement;

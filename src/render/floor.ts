@@ -1,7 +1,8 @@
 // The floor: one texture painted from the tile grid, with each room's flooring, as chosen or its own, the corridor,
 // paving and road, and the open ground: a lawn, sand or snow, or a plaza's slabs with gravel lots for sale among them.
 // Drawn Full, the open ground wears the same pattern as the ground past the lot (`ground.ts`), on one even color so no
-// tile shows, and a soft shade is laid where walls and furniture stand (`grounding.ts`).
+// tile shows, a soft shade is laid where walls and furniture stand (`grounding.ts`), and some rooms' floors are boards,
+// carpet or tiles drawn by the floor's shader over a plain color (`floor-surface.ts`).
 
 import * as THREE from 'three';
 
@@ -13,6 +14,7 @@ import type { Sketch, WallSpot } from '../core/state/types';
 import { must } from '../core/util';
 import { itemDims, onWall, Z_CORRIDOR, Z_OUTSIDE } from '../core/world';
 import { paintFloorTile } from './decor-paint';
+import { FloorSurface, surfaceOfRoom } from './floor-surface';
 import { fancy } from './fx';
 import { paintGround } from './ground';
 import { paintGroundShade } from './grounding';
@@ -243,6 +245,9 @@ export class Floor {
   veiled = false;
   private canvas = document.createElement('canvas');
   private texture: THREE.CanvasTexture;
+  private material: THREE.MeshStandardMaterial;
+  /** What some rooms' floors are made of, drawn Full. */
+  private surface: FloorSurface;
   /** Tiles of grain, made once, laid over the corridor and the rooms' plain floors. */
   private grains = Array.from({ length: GRAINS }, (_, i) => paintGrain(i + 1));
 
@@ -256,10 +261,10 @@ export class Floor {
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 8;
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, H).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ map: this.texture, roughness: 0.9 }),
-    );
+    this.material = new THREE.MeshStandardMaterial({ map: this.texture, roughness: 0.9 });
+    this.surface = new FloorSurface(sim);
+    this.surface.dress(this.material);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, H).rotateX(-Math.PI / 2), this.material);
     floor.position.set(w / 2, 0, H / 2);
     floor.receiveShadow = true;
     scene.add(floor);
@@ -277,6 +282,12 @@ export class Floor {
     this.stale = true;
   }
 
+  /** Have the floor's shader built again and the floor repainted, for a change of the Graphics setting. */
+  restyle() {
+    this.material.needsUpdate = true;
+    this.draw();
+  }
+
   /** Repaint the floor's texture if the floor has changed since it was last painted, for a frame about to be drawn. */
   ready() {
     if (!this.stale) return;
@@ -288,6 +299,7 @@ export class Floor {
   private paint() {
     const ctx = must(this.canvas.getContext('2d'), '2D canvas');
     const world = this.sim.world;
+    this.surface.note();
     const setting = settingOf(this.sim.s);
     const plots = centerOf(this.sim.s).plots;
     const { door } = world.building;
@@ -319,11 +331,13 @@ export class Floor {
         if (z > 0) {
           const room = must(world.room(z), 'room for its floor');
           const def = ROOMS[room.type];
-          ctx.fillStyle = def.floor[alt ? 0 : 1];
+          // the shader draws boards, carpet and tiles, over one plain color
+          const surface = surfaceOfRoom(room);
+          ctx.fillStyle = def.floor[alt || surface ? 0 : 1];
           ctx.fillRect(px, py, TS, TS);
           // a decorated floor draws its own grain and joins; a plain one takes the grain, and grout unless patterned
           if (room.floor && room.floor !== 'standard') paintFloorTile(ctx, room.floor, px, py, TS, x, y);
-          else {
+          else if (!surface) {
             grain(px, py, x, y);
             if (!paintPattern(ctx, room.type, px, py, alt)) grout(px, py, 'rgba(110,90,60,0.1)');
           }

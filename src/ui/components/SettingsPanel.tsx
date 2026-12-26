@@ -281,9 +281,9 @@ export function SettingsPanel({ audio, sim, fullScreen, onChange, onGraphics }: 
             <b>Graphics</b>
             <span>
               How much the scene is dressed. Full lays soft shade where things meet the floor, sways the trees, lets
-              birds and butterflies about the lot, puts a glow round lamps and candles, and puffs dust where things are
-              put down. Plain leaves all that out, for a slower computer, and is what a computer with no graphics card
-              starts with.
+              birds and butterflies about the lot, lights rooms softly, puts a glow round lamps and candles, and puffs
+              dust where things are put down. Plain leaves all that out, for a slower computer, and is what a computer
+              with no graphics card starts with.
             </span>
           </div>{' '}
           <button
