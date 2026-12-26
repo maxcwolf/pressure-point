@@ -1,0 +1,377 @@
+/* The game's own look: Fredoka on cream, navy outlines and flat drop shadows, from src/ui/theme/panda/palette.ts. */
+@font-face {
+  font-family: Fredoka;
+  src: url('/fonts/fredoka-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fredoka;
+  src: url('/fonts/fredoka-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --navy: #24384a;
+  --cream: #fff8ea;
+  --tan: #f3e7cf;
+  --teal: #23827c;
+  --orange: #f08a4b;
+  --gold: #f2c14e;
+  --grass: #7fbb70;
+  --side: max(20px, (100vw - 1120px) / 2);
+  --shadow: 0 5px 0 rgb(36 56 74 / 32%);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--navy);
+  font:
+    400 19px/1.5 Fredoka,
+    'Arial Rounded MT Bold',
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h2 {
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+p {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--navy);
+}
+
+.button {
+  display: inline-block;
+  padding: 13px 24px;
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+  background: var(--teal);
+  box-shadow: var(--shadow);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.play {
+  background: var(--orange);
+  color: var(--navy);
+}
+.button:hover {
+  filter: brightness(1.07);
+}
+.button:active {
+  translate: 0 3px;
+  box-shadow: 0 2px 0 rgb(36 56 74 / 32%);
+}
+
+/* The sign stands on the bottom edge of the picture. */
+header {
+  display: grid;
+  justify-items: center;
+  padding-bottom: clamp(56px, 7vw, 96px);
+  text-align: center;
+}
+.scene {
+  width: 100%;
+  height: clamp(340px, 64vh, 47vw);
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+header h1 {
+  width: min(520px, 82vw);
+  margin-top: clamp(-150px, -21vw, -96px);
+  filter: drop-shadow(0 6px 0 rgb(36 56 74 / 28%));
+}
+.tagline {
+  margin-top: 20px;
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 20px 0;
+}
+
+.phone-note {
+  display: none;
+}
+/* The game is not made for phones, so there they are told so in place of the buttons that start or download it. */
+@media (max-width: 700px) and (pointer: coarse) {
+  .buttons,
+  .download .button {
+    display: none;
+  }
+  .phone-note {
+    display: block;
+    margin: 20px 20px 0;
+    padding: 14px 20px;
+    border: 3px solid var(--navy);
+    border-radius: 18px;
+    background: var(--gold);
+    font-weight: 600;
+  }
+}
+
+section {
+  padding: clamp(56px, 7vw, 96px) var(--side);
+}
+
+.run {
+  background: var(--tan);
+}
+.words {
+  display: grid;
+  gap: 20px 56px;
+}
+.words p + p {
+  margin-top: 12px;
+}
+.run > img {
+  margin-top: 40px;
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.ailments {
+  background: var(--grass);
+}
+.ailments > p,
+.centers > p,
+.download > p {
+  margin-top: 12px;
+}
+.ailments ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 36px 24px;
+  margin-top: 36px;
+}
+.ailments img {
+  width: 100%;
+  margin-bottom: 14px;
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+}
+.ailments h3 {
+  text-align: center;
+}
+
+.announcer {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+}
+.announcer .button {
+  border-color: var(--cream);
+  box-shadow: none;
+}
+/* tall enough for the longest line, so the button stays put */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 720px);
+  max-width: none;
+  min-height: 158px;
+  padding: 20px 28px;
+  border: 3px solid var(--cream);
+  border-radius: 18px;
+  font-size: clamp(20px, 2.3vw, 26px);
+  line-height: 1.35;
+  text-align: left;
+}
+.banner svg {
+  flex: none;
+  color: var(--gold);
+}
+.banner span {
+  text-wrap: pretty;
+}
+.wave {
+  opacity: 0.25;
+}
+.speaking .wave {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .speaking .wave {
+    animation: speak 0.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes speak {
+  from {
+    opacity: 0.25;
+  }
+}
+
+.centers {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+.centers > h2,
+.centers > p {
+  margin-inline: var(--side);
+}
+.centers ul {
+  margin-top: 40px;
+}
+.centers li {
+  position: relative;
+}
+.centers img {
+  width: 100%;
+  aspect-ratio: 2.1;
+  object-fit: cover;
+}
+.panel {
+  padding: 18px 22px 20px;
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+  background: var(--cream);
+  box-shadow: var(--shadow);
+}
+.panel p {
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.download ul {
+  display: grid;
+  gap: 40px;
+  margin-top: 36px;
+}
+.download li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 8px;
+}
+.download .button {
+  margin-top: 12px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  padding: 28px var(--side) 36px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 17px;
+}
+
+@media (min-width: 860px) {
+  .words {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel {
+    position: absolute;
+    right: max(32px, var(--side));
+    bottom: clamp(24px, 3vw, 48px);
+    width: 350px;
+  }
+  .download ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  footer a:last-child {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 859px) {
+  .centers img {
+    aspect-ratio: 1.5;
+    object-position: 28% 50%;
+  }
+  .panel {
+    margin: -28px 16px 0;
+    position: relative;
+  }
+  .centers ul {
+    display: grid;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 700px) {
+  .scene {
+    height: 48vh;
+    object-position: 24% 50%;
+  }
+  .ailments ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+  }
+  .banner {
+    min-height: 210px;
+  }
+  .ailments h3 {
+    font-size: 20px;
+  }
+  .button {
+    width: 100%;
+  }
+  .buttons {
+    width: calc(100% - 40px);
+  }
+}

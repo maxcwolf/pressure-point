@@ -58,6 +58,8 @@ export default tseslint.config(
       'balance-results/',
       'playwright-report/',
       '.yarn/',
+      // the game's page, a small project of its own
+      'site/',
       // made by Panda from panda.config.ts
       'src/styled-system/',
     ],

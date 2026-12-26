@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pressure Point Institute</title>
+    <meta
+      name="description"
+      content="Run your own healing center, fully accredited by absolutely nobody. A free management game for your browser, Mac and Windows."
+    />
+    <meta name="theme-color" content="#24384a" />
+    <link rel="canonical" href="https://pressure-point.waxwolf.co/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pressure-point.waxwolf.co/" />
+    <meta property="og:title" content="Pressure Point Institute" />
+    <meta property="og:description" content="Run your own healing center. Fully accredited by absolutely nobody." />
+    <meta property="og:image" content="https://pressure-point.waxwolf.co/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/announcer.ts"></script>
+  </head>
+  <body>
+    <header>
+      <img
+        class="scene"
+        src="/pictures/hero.webp"
+        srcset="/pictures/hero-small.webp 1200w, /pictures/hero.webp 2400w"
+        sizes="(max-width: 700px) 220vw, 100vw"
+        width="2400"
+        height="1174"
+        fetchpriority="high"
+        alt="A busy healing center on a beach, seen from above with its roof off, beside a pier with a Ferris wheel"
+      />
+      <h1><img src="/logo.webp" width="1100" height="476" alt="Pressure Point Institute" /></h1>
+      <p class="tagline">Run your own healing center.</p>
+      <p>Fully accredited by absolutely nobody.</p>
+      <div class="buttons">
+        <a class="button play" href="https://maxcwolf.github.io/pressure-point/">Play free in your browser</a>
+        <a class="button" href="#download">Download for Mac or Windows</a>
+      </div>
+      <p class="phone-note">It's made for a computer, so open this page on yours to play.</p>
+    </header>
+
+    <main>
+      <section class="run">
+        <div class="words">
+          <h2>Build the rooms, hire the healers, keep everyone calm</h2>
+          <div>
+            <p>
+              Drag out a room, click a wall for its door, and furnish it. Then hire from whoever turns up, train them,
+              and give them a break before they quit.
+            </p>
+            <p>
+              Guests check in, get a diagnosis, get treated and pay, as long as their patience lasts. Keep an eye on the
+              bank, the health inspector, and the ZenMart across the street.
+            </p>
+          </div>
+        </div>
+        <img
+          src="/pictures/play.webp"
+          srcset="/pictures/play-small.webp 1100w, /pictures/play.webp 2200w"
+          sizes="(max-width: 1200px) 94vw, 1120px"
+          width="2200"
+          height="1375"
+          loading="lazy"
+          alt="The game in play: a center with the next star's objectives, a guest's card saying they have Text Neck, and the menus for rooms, items, hiring and money along the bottom"
+        />
+      </section>
+
+      <section class="announcer">
+        <h2>Please listen to the announcements</h2>
+        <p class="banner" aria-live="polite">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <path d="M3 9.5v5h4l6 4.5V5L7 9.5z" fill="currentColor" />
+            <path
+              class="wave"
+              d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span id="line">Would the owner of a red aura please move it from the fire exit.</span>
+        </p>
+        <button class="button play" id="announce" type="button">Play an announcement</button>
+      </section>
+
+      <section class="ailments">
+        <h2>Every guest has something wrong with them</h2>
+        <p>There are 62 ailments, each with a treatment. These are eight of them.</p>
+        <ul>
+          <li>
+            <img src="/guests/steam.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Stress Head</h3>
+          </li>
+          <li>
+            <img src="/guests/bluescreen.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Blue Screen</h3>
+          </li>
+          <li>
+            <img src="/guests/lobstered.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Lobstered</h3>
+          </li>
+          <li>
+            <img src="/guests/parched.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Spiritually Dehydrated</h3>
+          </li>
+          <li>
+            <img src="/guests/knotted.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Knotted Up</h3>
+          </li>
+          <li>
+            <img src="/guests/neck.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Text Neck</h3>
+          </li>
+          <li>
+            <img src="/guests/chicken.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Possessed by a Chicken</h3>
+          </li>
+          <li>
+            <img src="/guests/brent.webp" width="640" height="640" alt="" loading="lazy" />
+            <h3>Possessed by Brent</h3>
+          </li>
+        </ul>
+      </section>
+
+      <section class="centers">
+        <h2>Five centers to run</h2>
+        <p>Earn your first star in one to open the next, or build whatever you like in the sandbox.</p>
+        <ul>
+          <li>
+            <img
+              src="/pictures/willow.webp"
+              srcset="/pictures/willow-small.webp 1200w, /pictures/willow.webp 2400w"
+              sizes="100vw"
+              width="2400"
+              height="1200"
+              alt="A center in spring beside a creek with willows, its waiting room full"
+              loading="lazy"
+            />
+            <div class="panel">
+              <h3>Willow Lane</h3>
+              <p>One massage suite, a few loyal regulars, and a lot to learn.</p>
+            </div>
+          </li>
+          <li>
+            <img
+              src="/pictures/exchange.webp"
+              srcset="/pictures/exchange-small.webp 1200w, /pictures/exchange.webp 2400w"
+              sizes="100vw"
+              width="2400"
+              height="1200"
+              alt="A center on a paved plaza among office blocks, with trees in fall colors"
+              loading="lazy"
+            />
+            <div class="panel">
+              <h3>The Exchange</h3>
+              <p>
+                A center in a bustling downtown, with office workers pouring in at rush hour. Acupuncture and Qi Gong
+                classes open here.
+              </p>
+            </div>
+          </li>
+          <li>
+            <img
+              src="/pictures/boardwalk.webp"
+              srcset="/pictures/boardwalk-small.webp 1200w, /pictures/boardwalk.webp 2400w"
+              sizes="100vw"
+              width="2400"
+              height="1200"
+              alt="A center beside a beach with huts, umbrellas and a pier"
+              loading="lazy"
+            />
+            <div class="panel">
+              <h3>The Boardwalk</h3>
+              <p>Packed in summer, half asleep in winter, and the sea air is hard on equipment. Reiki opens here.</p>
+            </div>
+          </li>
+          <li>
+            <img
+              src="/pictures/highpines.webp"
+              srcset="/pictures/highpines-small.webp 1200w, /pictures/highpines.webp 2400w"
+              sizes="100vw"
+              width="2400"
+              height="1200"
+              alt="A center among snowy pines, with a sound bath under way"
+              loading="lazy"
+            />
+            <div class="panel">
+              <h3>High Pines</h3>
+              <p>Cold all year and sometimes snowed in, so keep the heat on. Sound healing opens here.</p>
+            </div>
+          </li>
+          <li>
+            <img
+              src="/pictures/orchard.webp"
+              srcset="/pictures/orchard-small.webp 1200w, /pictures/orchard.webp 2400w"
+              sizes="100vw"
+              width="2400"
+              height="1200"
+              alt="A center among apple orchards, with a red barn and a tractor behind it"
+              loading="lazy"
+            />
+            <div class="panel">
+              <h3>The Orchard Estate</h3>
+              <p>Wealthy guests who pay well, expect beautiful rooms and would like to see the Shaman.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="download" id="download">
+        <h2>Get the game</h2>
+        <p>
+          It's free, and the same game in the browser or as an app. It's made for a computer, not a phone or tablet.
+        </p>
+        <ul>
+          <li>
+            <h3>Browser</h3>
+            <p>Nothing to install, and always the latest version.</p>
+            <a class="button play" href="https://maxcwolf.github.io/pressure-point/">Play now</a>
+          </li>
+          <li>
+            <h3>Mac</h3>
+            <p>
+              For Apple silicon. On an Intel Mac, get the x64 file from
+              <a href="https://github.com/maxcwolf/pressure-point/releases/latest">all downloads</a>.
+            </p>
+            <a
+              class="button"
+              href="https://github.com/maxcwolf/pressure-point/releases/latest/download/Pressure-Point-Institute-mac-arm64.dmg"
+              >Download for Mac</a
+            >
+          </li>
+          <li>
+            <h3>Windows</h3>
+            <p>Windows will ask before opening it the first time. Click More info, then Run anyway.</p>
+            <a
+              class="button"
+              href="https://github.com/maxcwolf/pressure-point/releases/latest/download/Pressure-Point-Institute-win-x64.exe"
+              >Download for Windows</a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/maxcwolf/pressure-point/blob/main/docs/guide.md">Player's guide</a>
+      <a href="https://github.com/maxcwolf/pressure-point/blob/main/CHANGELOG.md">What's new</a>
+      <a href="https://github.com/maxcwolf/pressure-point">Source code</a>
+      <a href="https://www.waxwolf.co">Made by Max Wolf</a>
+    </footer>
+  </body>
+</html>
