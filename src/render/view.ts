@@ -135,6 +135,7 @@ export class View {
     this.glow = new GlowLayer(this.scene);
 
     this.rig = new CameraRig(sim.world.building, sim.world.w);
+    this.outdoors = new OutdoorsLayer(this.scene, sim);
     this.scenery = buildScenery(
       sim.world.building,
       settingName(sim.s),
@@ -145,6 +146,7 @@ export class View {
     );
     this.sceneryPlot = sceneryKey(sim);
     this.scene.add(this.scenery);
+    this.outdoors.follow(this.scenery);
     this.glow.add(this.scenery);
     this.shell = buildShell(sim.world.building, nearSides(this.facing));
     this.shellKey = `${footprintKey(sim.world.building)}|${this.facing}`;
@@ -160,7 +162,6 @@ export class View {
     this.vibes = new VibesLayer(this.scene, sim);
     this.snow = new SnowfallLayer(this.scene, sim);
     this.rain = new RainLayer(this.scene, sim);
-    this.outdoors = new OutdoorsLayer(this.scene, sim);
     this.storefront = new StorefrontLayer(this.scene, sim);
     this.preparations = new PreparationsLayer(this.scene, sim);
     this.brigade = new BrigadeLayer(this.scene, sim);
@@ -279,6 +280,7 @@ export class View {
       centerOf(this.sim.s).highStreet,
     );
     this.scene.add(this.scenery);
+    this.outdoors.follow(this.scenery);
     this.glow.add(this.scenery);
   }
 

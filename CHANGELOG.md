@@ -2,6 +2,10 @@
 
 Each release's notes are taken from its section here. Keep them short.
 
+## Unreleased
+
+- **Somewhere to be.** Drawn Full, every center has its surroundings. The Boardwalk has a wide beach with umbrellas, palms and sand castles, a sea that rolls in, a planked walk under strings of lights and a pier with a wheel that turns. Willow Lane, and the park, have a creek with stone bridges, willows and ducks, and a village with smoking chimneys. The Orchard Estate has a working farm with a barn, a windmill, a tractor, a field and sheep. The Exchange's office blocks have windows, awnings and shopfronts. All of them have flower beds along the building, leafier trees, and cars going by, and they turn with the seasons. **Plain** draws the outdoors as before.
+
 ## v0.36.6
 
 - **Plain graphics to begin with on a computer with no graphics card.** Where the game is drawn in software, Full takes about half as long again a frame, so a player who has not chosen starts in Plain there. On a computer with a graphics card it is Full as before, and **Graphics** in Settings still switches either way.

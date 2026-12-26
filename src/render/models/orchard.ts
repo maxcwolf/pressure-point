@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 
 import type { Season } from '../../core/format';
+import { fancy } from '../fx';
+import { crownOf } from '../surroundings/foliage';
 import { sway } from '../wind';
 import { blob, cyl, mat, sph } from './parts';
 import { bareCrowns, BARK, crownPlacement, SPREADING, type TreeSpot } from './tree';
@@ -118,7 +120,7 @@ export function buildOrchard(spots: readonly TreeSpot[]): THREE.Group {
   const orchard = new THREE.Group();
   orchard.add(instanced(cyl(0.07, 0.1, 1, 16), mat(BARK, 0.9), trunks));
   // a smooth round canopy, like the park's trees and the items' rounded shapes
-  orchard.add(instanced(blob(1), CANOPY_MAT, canopies));
+  orchard.add(instanced(fancy() ? crownOf(3) : blob(1), CANOPY_MAT, canopies));
   const apple = instanced(sph(0.075, 8), APPLE_MAT, apples);
   // the apples are too small to cast a shadow worth drawing
   apple.castShadow = false;

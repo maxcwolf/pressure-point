@@ -36,6 +36,8 @@ const context = new Proxy(
         ? (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) })
         : () => {
             calls.push(String(p));
+            // a gradient, to whoever asks for one
+            return { addColorStop: () => undefined };
           },
   },
 );
