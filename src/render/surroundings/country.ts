@@ -181,14 +181,14 @@ const CREEK_COLOR = /* glsl */ `
   vec3 brook = mix( vec3( 0.03, 0.25, 0.27 ), vec3( 0.16, 0.44, 0.38 ), smoothstep( 0.3, 0.95, bank ) );
   float lace = smoothstep( 0.62, 0.8, ripple ) * smoothstep( 0.35, 0.95, bank ) + smoothstep( 0.78, 0.86, ripple ) * 0.5;
   diffuseColor.rgb = mix( brook * ( 0.8 + ripple * 0.45 ), vec3( 0.88, 0.95, 0.94 ), clamp( lace, 0.0, 0.85 ) );
-  vec3 creekUp = normalize( vec3( ( ripple - ahead ) * 1.5, 1.0, ( ripple - 0.5 ) * 0.25 ) );
+  vec3 creekUp = normalize( vec3( ( ripple - ahead ) * 0.55, 1.0, ( ripple - 0.5 ) * 0.12 ) );
 `;
 
 const CREEK_PARS = /* glsl */ `
 uniform float waterTime;
 float creekHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 float creekNoise( vec2 p ) {
-  vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  vec2 i = floor( p ), f = fract( p ); f = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 );
   return mix( mix( creekHash( i ), creekHash( i + vec2( 1, 0 ) ), f.x ), mix( creekHash( i + vec2( 0, 1 ) ), creekHash( i + vec2( 1, 1 ) ), f.x ), f.y );
 }
 `;
@@ -199,7 +199,7 @@ let creekMaterial: THREE.MeshStandardMaterial | null = null;
 /** The creek's water, made the first time it is asked for. */
 function creekWater() {
   if (creekMaterial) return creekMaterial;
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.14, vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, vertexColors: true });
   /** The water is worked out where a plain material reads its color. */
   m.onBeforeCompile = (shader) => {
     shader.uniforms.waterTime = WATER_TIME;

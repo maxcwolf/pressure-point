@@ -26,6 +26,11 @@ import { addMassage, freshSim, LAYOUT } from './helpers';
 
 /** What a 2D context was asked to do, by the name of each call, so a test can see whether anything was painted. */
 const calls: string[] = [];
+/** A gradient that takes no colors. */
+const GRADIENT = {
+  /** Take no notice of a color. */
+  addColorStop: () => undefined,
+};
 /** A 2D context that accepts every call and draws nothing, but for the image data it is asked to make. */
 const context = new Proxy(
   {},
@@ -37,7 +42,7 @@ const context = new Proxy(
         : () => {
             calls.push(String(p));
             // a gradient, to whoever asks for one
-            return { addColorStop: () => undefined };
+            return GRADIENT;
           },
   },
 );

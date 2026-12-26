@@ -20,7 +20,7 @@ const SEA_PARS = /* glsl */ `
 uniform float waterTime;
 float seaHash( vec2 p ) { p = fract( p * vec2( 127.34, 311.7 ) ); p += dot( p, p + 34.5 ); return fract( p.x * p.y ); }
 float seaNoise( vec2 p ) {
-  vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  vec2 i = floor( p ), f = fract( p ); f = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 );
   return mix( mix( seaHash( i ), seaHash( i + vec2( 1, 0 ) ), f.x ), mix( seaHash( i + vec2( 0, 1 ) ), seaHash( i + vec2( 1, 1 ) ), f.x ), f.y );
 }
 float swell( vec2 p, float t ) {
@@ -58,7 +58,7 @@ const SEA_COLOR = /* glsl */ `
   // and a cat's paw of white here and there further out
   foam = max( foam, smoothstep( 0.8, 0.9, seaNoise( seaAt.xz * vec2( 0.5, 1.4 ) + vec2( seaT * 0.24, seaT * 0.12 ) ) ) * smoothstep( 0.5, 0.7, lace ) * 0.55 );
   diffuseColor.rgb = mix( sea, vec3( 0.95, 0.98, 0.98 ), clamp( foam, 0.0, 1.0 ) );
-  vec3 seaUp = normalize( vec3( ( h - hx ) * 2.2, 1.0, ( h - hz ) * 2.2 ) );
+  vec3 seaUp = normalize( vec3( ( h - hx ) * 1.3, 1.0, ( h - hz ) * 1.3 ) );
 `;
 
 /** The sea's material, made once. */
@@ -76,7 +76,7 @@ function sea(): THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SEA_COLOR}`)
       .replace(
         '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor = mix( 0.13, 0.9, clamp( foam, 0.0, 1.0 ) );',
+        '#include <roughnessmap_fragment>\nroughnessFactor = mix( 0.3, 0.9, clamp( foam, 0.0, 1.0 ) );',
       )
       .replace(
         '#include <normal_fragment_maps>',
