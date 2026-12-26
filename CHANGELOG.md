@@ -2,6 +2,11 @@
 
 Each release's notes are taken from its section here. Keep them short.
 
+## Unreleased
+
+- **Room corners hold still.** Where a door stood in the corner of a room, and where wallpaper, windows or the trims of two rooms met, the wall flickered between two colors as the camera moved. It no longer does.
+- **The traffic keeps the game's time.** The cars, boats, ducks, sheep and the wheel on the pier stop while the game is paused and hurry when it does. The wind, the waves and the smoke go on.
+
 ## v0.37.0
 
 - **Somewhere to be.** Drawn Full, every center has its surroundings. The Boardwalk has a wide beach with umbrellas, palms and sand castles, a sea that rolls in, a planked walk under strings of lights and a pier with a wheel that turns. Willow Lane, and the park, have a creek with stone bridges, willows and ducks, and a village with smoking chimneys. The Orchard Estate has a working farm with a barn, a windmill, a tractor, a field and sheep. The Exchange's office blocks have windows, awnings and shopfronts. All of them have flower beds along the building, leafier trees, and cars going by, and they turn with the seasons. **Plain** draws the outdoors as before.

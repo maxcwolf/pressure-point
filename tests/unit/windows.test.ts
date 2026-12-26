@@ -34,8 +34,8 @@ describe('a window standing tall', () => {
     expect(glass).toHaveLength(1);
     expect(glass[0]).toMatchObject({ a: 2.06, b: 2.94, y0: 0.42, h: 0.56 });
     const frame = boxes.filter((b) => b.material === 'trim');
-    // two sides, two rails, a crossbar and the ledge
-    expect(frame).toHaveLength(6);
+    // two sides, two rails and the foot under them, a crossbar and the ledge
+    expect(frame).toHaveLength(7);
     const ledge = frame.find((b) => b.a < 2 && b.b > 3);
     expect(top(ledge!)).toBeLessThan(0.42);
     expect(ledge!.thick).toBeGreaterThan(0.12);

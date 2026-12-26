@@ -10,7 +10,16 @@ import { mat } from '../../src/render/models/parts';
 import { lampGlow, lampMaterial } from '../../src/render/models/sign-plaque';
 import { lampStates } from '../../src/render/room-lamp';
 import { roomShape, walledBeyondDoor, type WallMaterial } from '../../src/render/room-walls';
-import { DOOR_JAMB, H_LOW, H_TALL, PLAQUE_W, THRESHOLD_DEPTH, THRESHOLD_INSET, WALL_T } from '../../src/render/shared';
+import {
+  capH,
+  DOOR_JAMB,
+  H_LOW,
+  H_TALL,
+  PLAQUE_W,
+  THRESHOLD_DEPTH,
+  THRESHOLD_INSET,
+  WALL_T,
+} from '../../src/render/shared';
 import { nearSides } from '../../src/render/turn';
 
 /** The sandbox's building, as it starts. */
@@ -132,7 +141,7 @@ describe("a room's door", () => {
       const heads = frame.filter((b) => Math.abs(b.b - b.a - 1) < 1e-9);
       expect(jambs).toHaveLength(2);
       expect(heads).toHaveLength(tall ? 1 : 0);
-      expect(Math.max(...jambs.map((b) => b.y0 + b.h))).toBeCloseTo((tall ? H_TALL : H_LOW) + 0.07);
+      expect(Math.max(...jambs.map((b) => b.y0 + b.h))).toBeCloseTo((tall ? H_TALL : H_LOW) + capH(true));
     }
   });
 });

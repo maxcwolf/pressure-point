@@ -4,6 +4,9 @@
 import { type Footprint, inFootprint } from '../core/footprint';
 import type { Room, WallSpot } from '../core/state/types';
 import {
+  CAP_BACK,
+  capH,
+  DOOR_BACK,
   DOOR_CASING,
   DOOR_JAMB,
   H_LOW,
@@ -128,22 +131,41 @@ function splitSide(spec: WallSpec, fp: Footprint): Side[] {
   return out;
 }
 
+/**
+ * A window's boxes kept a hair short of the ends of their wall, so they are never level with it, and the ledge of one
+ * standing tall, the deepest of them, twice that: it would run on past the end into the ledge of a window next door.
+ */
+const kept = (boxes: readonly WallBox[], { a, b, tall }: Pick<Side, 'a' | 'b' | 'tall'>): WallBox[] => {
+  const ledge = tall ? Math.max(...boxes.map((box) => box.thick)) : Infinity;
+  return boxes.map((box) => {
+    const back = CAP_BACK * (box.thick === ledge ? 2 : 1);
+    return { ...box, a: Math.max(box.a, a + back), b: Math.min(box.b, b - back) };
+  });
+};
+
 /** Every box of one wall, with its door frame and windows. */
 function sideBoxes(side: Side): WallBox[] {
   if (side.outer) return outerSideBoxes(side);
   const { horizontal, fixed, a, b, tall, doorAt, windowsAt, inward } = side;
   const T = WALL_T;
   const hgt = tall ? H_TALL : H_LOW;
+  const cap = capH(horizontal);
   const boxes: WallBox[] = [];
   /** Add a box running along the wall from p to q, or nothing if it has no length. */
   const box = (p: number, q: number, y0: number, h: number, thick: number, material: WallMaterial) => {
     if (q - p <= 0.001) return;
     boxes.push({ horizontal, fixed, a: p, b: q, y0, h, thick, material });
   };
+  /**
+   * The trim along the top of a stretch of the wall, stopping a hair short of the wall's ends, under the trim that
+   * crosses it there, so its end is never level with the end of a wall next door.
+   */
+  const capped = (p: number, q: number) =>
+    box(Math.max(p, a + CAP_BACK), Math.min(q, b - CAP_BACK), hgt, cap, T + 0.05, 'trim');
   /** One plain run of wall between openings, as a single box plus its trim. */
   const plain = (p: number, q: number) => {
     box(p, q, 0, hgt, T, 'wall');
-    box(p, q, hgt, 0.07, T + 0.05, 'trim');
+    capped(p, q);
   };
   const spans = windowSpans(windowsAt.filter((t) => t !== doorAt));
   // the openings along the wall in order: the door's tile, and each run of windows side by side
@@ -162,25 +184,24 @@ function sideBoxes(side: Side): WallBox[] {
       const paneTop = WINDOW_SILL + WINDOW_PANE;
       box(p, q, 0, WINDOW_SILL, T, 'wall');
       box(p, q, paneTop, hgt - paneTop, T, 'wall');
-      box(p, q, hgt, 0.07, T + 0.05, 'trim');
+      capped(p, q);
     } else box(p, q, 0, hgt, T, 'wall');
-    boxes.push(
-      ...windowBoxes({
-        horizontal,
-        fixed,
-        thick: T,
-        inward,
-        a: p,
-        b: q,
-        tall,
-        sill: WINDOW_SILL,
-        pane: WINDOW_PANE,
-        inset: true,
-        frame: 'trim',
-        ledge: 'trim',
-        glass: 'glass',
-      }),
-    );
+    const window = windowBoxes({
+      horizontal,
+      fixed,
+      thick: T,
+      inward,
+      a: p,
+      b: q,
+      tall,
+      sill: WINDOW_SILL,
+      pane: WINDOW_PANE,
+      inset: true,
+      frame: 'trim',
+      ledge: 'trim',
+      glass: 'glass',
+    });
+    boxes.push(...kept(window, side));
   }
   plain(runStart, b);
   if (doorAt !== null) boxes.push(...doorFrame(side, doorAt, hgt));
@@ -190,10 +211,15 @@ function sideBoxes(side: Side): WallBox[] {
 /**
  * A door's frame in the room's trim, standing out from both faces of its wall: a jamb at each side, a head across the
  * top of a tall wall (a wall cut low keeps only the stubs of its jambs), and a threshold across the floor, raised over
- * the one the floor is painted with.
+ * the one the floor is painted with. In the tile at the end of its wall the frame stops just short of the corner, and
+ * the threshold at the face of the wall round it: level with that wall's face, they would flicker with it.
  */
 function doorFrame(side: Side, doorAt: number, hgt: number): WallBox[] {
   const { horizontal, fixed, tall, inward } = side;
+  const cap = capH(horizontal);
+  /** Whether the doorway's near end, or its far one, is at the end of the wall. */
+  const [first, last] = [doorAt === side.a, doorAt + 1 === side.b];
+  const [from, to] = [doorAt + (first ? DOOR_BACK : 0), doorAt + 1 - (last ? DOOR_BACK : 0)];
   const deep = WALL_T + 2 * DOOR_CASING;
   /** A box of the frame along the wall from p to q. */
   const part = (p: number, q: number, y0: number, h: number): WallBox => ({
@@ -206,12 +232,17 @@ function doorFrame(side: Side, doorAt: number, hgt: number): WallBox[] {
     thick: deep,
     material: 'trim',
   });
-  const frame = [doorAt, doorAt + 1 - DOOR_JAMB].map((p) => part(p, p + DOOR_JAMB, 0, hgt + 0.07));
-  if (tall) frame.push(part(doorAt, doorAt + 1, hgt - 0.12, 0.19));
+  const frame = [part(from, doorAt + DOOR_JAMB, 0, hgt + cap), part(doorAt + 1 - DOOR_JAMB, to, 0, hgt + cap)];
+  if (tall) frame.push(part(from, to, hgt - 0.12, 0.12 + cap));
   // the painted threshold runs from the room's edge, the outer face of its wall, into the room
   const edge = fixed - (inward * WALL_T) / 2;
   frame.push({
-    ...part(doorAt + THRESHOLD_INSET, doorAt + 1 - THRESHOLD_INSET, 0, THRESHOLD_H),
+    ...part(
+      doorAt + (first ? WALL_T : THRESHOLD_INSET),
+      doorAt + 1 - (last ? WALL_T : THRESHOLD_INSET),
+      0,
+      THRESHOLD_H,
+    ),
     fixed: edge + (inward * THRESHOLD_DEPTH) / 2,
     thick: THRESHOLD_DEPTH,
   });
@@ -269,7 +300,7 @@ export function walledBeyondDoor(room: Room, inOther: (x: number, y: number) => 
  */
 function outerSideBoxes(side: Side): WallBox[] {
   const { horizontal, fixed, tall, windowsAt, inward } = side;
-  return windowSpans(windowsAt).flatMap(([a, b]) =>
+  const windows = windowSpans(windowsAt).flatMap(([a, b]) =>
     windowBoxes({
       horizontal,
       fixed,
@@ -286,6 +317,7 @@ function outerSideBoxes(side: Side): WallBox[] {
       glass: 'pane',
     }),
   );
+  return kept(windows, side);
 }
 
 /** The sides as they face the camera to begin with: tall at the north and west, low at the south and east. */

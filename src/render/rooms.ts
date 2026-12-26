@@ -70,7 +70,7 @@ function addBoxes(
       ghosts.set(b.material, [...(ghosts.get(b.material) ?? []), geo.translate(x, y, z)]);
       continue;
     }
-    if (paper && b.material === 'wall') paperUVs(geo, b.horizontal, mid, y);
+    if (paper && b.material === 'wall') paperUVs(geo, x, y, z);
     const mesh = put(g, owned(geo), materials[b.material], x, y, z);
     mesh.castShadow = shadows && b.material !== 'pane' && b.material !== 'glass';
   }
