@@ -1,5 +1,6 @@
 // What the surroundings are put together from: many copies of one shape in one draw, each placed, sized and colored its
-// own way, and what moves among them, the wheel, the boats, the cars and the water, by the scenery's own clock.
+// own way, and what moves among them: the cars, the boats, the ducks and the wheel by the game's clock, so they stop
+// and hurry with it, and the water, the smoke and whatever the wind turns by the weather's, which never stops.
 
 import * as THREE from 'three';
 
@@ -46,10 +47,13 @@ export function copies(
   return mesh;
 }
 
-/** What a piece of scenery does at a moment of the scenery's clock, in seconds. */
-export type Tick = (t: number) => void;
+/**
+ * What a piece of scenery does at a moment: `t` seconds by the game's clock, which stands still while the game is paused
+ * and runs as fast as it does, and `air` seconds by the weather's, which is real time.
+ */
+export type Tick = (t: number, air: number) => void;
 
-/** Have something in the scenery move by its clock. */
+/** Have something in the scenery move by the clocks. */
 export function moves(o: THREE.Object3D, tick: Tick) {
   o.userData.tick = tick;
 }
@@ -67,8 +71,8 @@ export function moversOf(root: THREE.Object3D): Tick[] {
   return ticks;
 }
 
-/** Move the water and everything that moves on to a moment of the scenery's clock. */
-export function run(ticks: readonly Tick[], t: number) {
-  WATER_TIME.value = t;
-  for (const tick of ticks) tick(t);
+/** Move the water and everything that moves on to a moment of the game's clock, and of the weather's. */
+export function run(ticks: readonly Tick[], t: number, air: number) {
+  WATER_TIME.value = air;
+  for (const tick of ticks) tick(t, air);
 }
