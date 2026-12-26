@@ -19,15 +19,23 @@ export const CORNERS = [
   [1, 1],
 ] as const;
 
-/**
- * A shape turned on a lathe from its outline, as (across, up) pairs, foot to rim: the outside of the shape is on the right
- * of someone walking the outline, so one given rim to foot is inside out and does not show.
- */
+/** Whether an outline runs foot to rim up its outside, which way round its faces look outward. */
+function footToRim(outline: readonly (readonly [number, number])[]) {
+  const last = outline.at(-1)?.[1] ?? 0;
+  const round = [...outline, [0, last], [0, outline[0]?.[1] ?? 0]] as const;
+  return (
+    round.reduce((area, [x, y], i) => {
+      const [nx, ny] = round[(i + 1) % round.length] ?? [0, 0];
+      return area + x * ny - nx * y;
+    }, 0) >= 0
+  );
+}
+
+/** A shape turned on a lathe from its outline, as (across, up) pairs, given either way along. */
 export const lathe = (key: string, outline: readonly (readonly [number, number])[], seg = 28) =>
   cached(`lathe|${key}`, () => {
-    const smooth = new THREE.SplineCurve(outline.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(
-      outline.length * 5,
-    );
+    const up = footToRim(outline) ? outline : [...outline].reverse();
+    const smooth = new THREE.SplineCurve(up.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(outline.length * 5);
     return new THREE.LatheGeometry(
       smooth.map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)),
       seg,

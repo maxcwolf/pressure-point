@@ -22,7 +22,8 @@
 //   flame, the crystals, the button), and covers no more than about a fifth of what shows. Glow is for what gives light.
 // - Silhouette. From the game's camera, high and to the front, the outline alone says what the item is: the part that
 //   names it stands proud of the body (up, or out to the front), and is not a flat disc lying where a ring should stand.
-// - Cost. Reuse `mat` colors: every distinct material in an item is a draw call, so a polish adds none.
+// - Cost. Reuse roughnesses: an item's still parts that differ only in color are drawn as one (`merge.ts`), but every
+//   roughness, glow or see-through part is a draw call more. Small detail is `bevel`, not `rbox`.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
