@@ -2,26 +2,28 @@
 
 import type * as THREE from 'three';
 
-import { cyl, DARK, GLASS, LACQUER, mat, put, soft, sph, WHITE, WOOD_DARK } from '../parts';
+import { bevel, cyl, GLASS, LACQUER, mat, put, sph, WHITE, WOOD_DARK } from '../parts';
+import { BRASS, cart, towels } from './craft';
+import { idle } from './idle';
 
-/** Build the Cupping Cart model. */
+/** Build the Cupping Cart model: glass cups in a rack on lacquer and brass, with a lamp to warm them. */
 export function buildCuppingCart(g: THREE.Group) {
-  for (const [x, z] of [
-    [-0.26, -0.18],
-    [0.26, -0.18],
-    [-0.26, 0.18],
-    [0.26, 0.18],
-  ]) {
-    put(g, cyl(0.032, 0.032, 0.68, 12), mat(LACQUER), x, 0.41, z);
-    put(g, sph(0.05, 10), mat(DARK), x, 0.05, z);
-  }
-  put(g, soft(0.62, 0.05, 0.46), mat(WOOD_DARK), 0, 0.3, 0);
-  put(g, soft(0.62, 0.05, 0.46), mat(WOOD_DARK), 0, 0.72, 0);
-  // the glass cups on a white cloth, so they show as glass rather than as stones, and folded towels below
-  put(g, soft(0.5, 0.02, 0.38), mat(WHITE), 0, 0.755, 0);
+  cart(g, mat(LACQUER, 0.3), mat(WOOD_DARK, 0.4), 0.72);
+  put(g, bevel(0.46, 0.03, 0.34, 0.012), mat(WHITE, 0.85), -0.04, 0.752, 0);
   for (let i = 0; i < 6; i++) {
-    const cup = put(g, sph(0.072, 14), GLASS, -0.16 + (i % 3) * 0.16, 0.8, -0.08 + Math.floor(i / 3) * 0.16);
-    cup.scale.y = 0.85;
+    const [x, z] = [-0.18 + (i % 3) * 0.14, -0.08 + Math.floor(i / 3) * 0.16];
+    put(g, cyl(0.056, 0.056, 0.012, 20), mat(0xd6e6ea, 0.2), x, 0.772, z);
+    put(g, sph(0.062, 18), GLASS, x, 0.803, z).scale.y = 1.05;
+    put(g, sph(0.017, 10), mat(0xd6e6ea, 0.15), x, 0.873, z);
   }
-  put(g, soft(0.4, 0.1, 0.3), mat(WHITE), 0, 0.375, 0);
+  put(g, cyl(0.036, 0.046, 0.07, 16), mat(BRASS, 0.3), 0.23, 0.77, 0.08);
+  put(
+    g,
+    sph(0.018, 10),
+    idle(mat(0xffb347, 0.4, 1.6), { kind: 'flicker', by: 0.45, from: 0.8 }),
+    0.23,
+    0.83,
+    0.08,
+  ).scale.y = 1.7;
+  towels(g, -0.02, 0.32, 0, 0.42, 0.3, [WHITE, 0xb5523e, WHITE]);
 }

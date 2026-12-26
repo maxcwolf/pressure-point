@@ -4,23 +4,18 @@ import * as THREE from 'three';
 
 import { at } from '../../../core/util';
 import { linensMaterial } from '../linens';
-import { capsule, CHROME, CREAM, cyl, GLASS, LACQUER, mat, partsOf, put, rbox, soft, sph } from '../parts';
+import { bevel, CHROME, CREAM, cyl, GLASS, LACQUER, mat, partsOf, put, sph, torus } from '../parts';
+import { BRASS, treatmentTable } from './craft';
 
 /** Build the Acupuncture Table model. */
 export function buildAcuTable(g: THREE.Group) {
-  for (const [x, z] of [
-    [-0.3, -0.75],
-    [0.3, -0.75],
-    [-0.3, 0.75],
-    [0.3, 0.75],
-  ])
-    put(g, soft(0.09, 0.5, 0.09), mat(LACQUER), x, 0.25, z);
-  put(g, soft(0.8, 0.07, 1.82), mat(LACQUER), 0, 0.5, 0);
-  put(g, rbox(0.74, 0.12, 1.76, 0.06), mat(0x9ad0b8), 0, 0.58, 0);
+  treatmentTable(g, 0x8fcbb2, LACQUER);
   const linens = linensMaterial(CREAM);
-  put(g, rbox(0.7, 0.03, 1.1, 0.015), linens, 0, 0.645, 0.2);
-  const bolster = put(g, capsule(0.09, 0.44), mat(0xb5523e), 0, 0.68, -0.72);
-  bolster.rotation.z = Math.PI / 2;
+  put(g, bevel(0.76, 0.028, 1.12, 0.013), linens, 0, 0.652, 0.22);
+  for (const s of [-1, 1]) put(g, bevel(0.016, 0.15, 1.1, 0.007), linens, s * 0.385, 0.58, 0.22);
+  put(g, bevel(0.765, 0.012, 0.05, 0.005), mat(0xb5523e, 0.8), 0, 0.667, -0.28);
+  put(g, cyl(0.09, 0.09, 0.52, 22), mat(0xb5523e, 0.9), 0, 0.69, -0.72).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) put(g, torus(0.078, 0.014), mat(BRASS, 0.5), s * 0.26, 0.69, -0.72).rotation.y = Math.PI / 2;
   // what gets put on the guest's back, one set per technique
   /** Stand one needle with a colored tip at a spot. */
   const needle = (parent: THREE.Object3D, x: number, z: number, color: number) => {

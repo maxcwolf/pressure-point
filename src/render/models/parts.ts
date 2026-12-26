@@ -22,7 +22,8 @@
 //   flame, the crystals, the button), and covers no more than about a fifth of what shows. Glow is for what gives light.
 // - Silhouette. From the game's camera, high and to the front, the outline alone says what the item is: the part that
 //   names it stands proud of the body (up, or out to the front), and is not a flat disc lying where a ring should stand.
-// - Cost. Reuse `mat` colors: every distinct material in an item is a draw call, so a polish adds none.
+// - Cost. An item's still parts are drawn as one, whatever their colors and roughness (`merge.ts`), but for cloth, small
+//   parts that cast no shadow, and every glow and see-through part. Small detail is `bevel`, not `rbox`.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -39,6 +40,8 @@ const polish = (color: number) => (color === WOOD || color === WOOD_DARK ? 0.55 
 const CLOTH = 0.8;
 /** Skin's roughness, as people's models ask for it: skin takes a faint warm sheen at its edges, as light through skin does. */
 const SKIN = 0.65;
+/** How rough skin's sheen is, which tells it from cloth. */
+const SKIN_SHEEN = 0.45;
 
 /**
  * A shared material for a color, roughness and glow, made once and reused. Wood and lacquer are a little glossier than
@@ -65,7 +68,7 @@ export function mat(color: number, rough = PAINT, emissive = 0): THREE.MeshStand
         metalness: 0,
         sheen: 1,
         sheenColor: 0x5c3428,
-        sheenRoughness: 0.45,
+        sheenRoughness: SKIN_SHEEN,
       });
     } else m = new THREE.MeshStandardMaterial({ roughness, metalness: 0 });
     m.color.setHex(color);
@@ -105,12 +108,55 @@ export function withFar<T extends THREE.BufferGeometry>(shape: T, far: THREE.Buf
   return shape;
 }
 
+/** The kinds of surface the shared materials with no glow come in, apart from their colors and how rough they are. */
+export type Surface = 'paint' | 'cloth' | 'skin';
+
+/** Which kind of surface a shared material with no glow is, or undefined for any other material. */
+export function surfaceOf(m: THREE.Material): Surface | undefined {
+  if (!plain.has(m)) return undefined;
+  if (!(m instanceof THREE.MeshPhysicalMaterial)) return 'paint';
+  return m.sheenRoughness === SKIN_SHEEN ? 'skin' : 'cloth';
+}
+
+/** The materials for shapes that carry their parts' own colors and roughness: see `carried`. */
+const carriers = new Map<Surface, THREE.MeshStandardMaterial>();
+
+/**
+ * The shared material for a shape made of parts of one kind of surface, which carries their colors itself, with how
+ * rough each is in place of how see-through (nothing merged is). It draws every part as its own shared material would,
+ * all in one draw call.
+ */
+export function carried(kind: Surface): THREE.MeshStandardMaterial {
+  let m = carriers.get(kind);
+  if (!m) {
+    m = mat(0xffffff, kind === 'paint' ? PAINT : kind === 'cloth' ? CLOTH : SKIN).clone();
+    m.vertexColors = true;
+    /** Read the last of each corner's four numbers as its roughness. */
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vColor.a;');
+    };
+    /** Its program is its own. */
+    m.customProgramCacheKey = () => 'carried';
+    carriers.set(kind, m);
+  }
+  return m;
+}
+
 /** What to draw in place of a shape seen from afar: its stand-in with fewer sides, or else the shape itself. */
 export const farShape = (shape: THREE.BufferGeometry) => farShapes.get(shape) ?? shape;
 
 /** A shared rounded box geometry. */
 export const rbox = (w: number, h: number, d: number, r = 0.05) =>
   cached(`b${w}|${h}|${d}|${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)));
+
+/**
+ * A shared box for small detail, its edges only beveled, for corners too fine to tell from round ones: a sixth of the
+ * triangles of `rbox`.
+ */
+export const bevel = (w: number, h: number, d: number, r: number) =>
+  cached(`v${w}|${h}|${d}|${r}`, () => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2, h / 2, d / 2)));
 
 /** The thinnest a structural member may be across, in meters (see the guideline at the top of this file). */
 export const MEMBER_MIN = 0.06;

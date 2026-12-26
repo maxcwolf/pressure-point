@@ -12,7 +12,7 @@ import { frontOf, itemCenter, itemDims, onWall, type Rect } from '../core/world'
 import { hangPlace, placeHung } from './hung';
 import { placeItemModel } from './items';
 import { iconTexture } from './models/icons';
-import { buildItem } from './models/items';
+import { buildItem, lookOf } from './models/items';
 import { idleLike } from './models/items/idle';
 import type { Marker, OverlayTile } from './overlay-codes';
 import { drawnAt } from './people';
@@ -107,6 +107,8 @@ export interface GhostSpec {
   ok: boolean;
   /** A rug's pattern. */
   pattern?: RugPatternId | undefined;
+  /** The number of the item being moved, or that a new one would get, so it shows the look it will have once down. */
+  id?: number | undefined;
 }
 /** A highlight on one tile's worth of wall, for placing doors and windows. */
 export interface DoorSpec {
@@ -315,12 +317,12 @@ export class Overlays {
       this.ghost = null;
       return;
     }
-    // a rug is built afresh in each pattern; the preview is see-through already, on a low wall as on a tall one
+    // a rug is built afresh in each pattern, and a plant in each kind; the preview is see-through already, on a low wall as on a tall one
     const hung = onWall(spec.type) ? hangPlace(this.sim.world, spec, this.turn) : null;
-    const key = `${spec.type}:${spec.pattern ?? ''}`;
+    const key = `${spec.type}:${spec.pattern ?? ''}:${lookOf(spec.type, spec.id ?? 0)}`;
     if (this.ghost?.key !== key) {
       if (this.ghost) this.preview.remove(this.ghost.group);
-      const group = buildItem(spec.type, { pattern: spec.pattern, center: this.sim.s.center });
+      const group = buildItem(spec.type, { pattern: spec.pattern, center: this.sim.s.center, id: spec.id });
       group.traverse((o) => {
         if (o instanceof THREE.Mesh) {
           o.castShadow = false;

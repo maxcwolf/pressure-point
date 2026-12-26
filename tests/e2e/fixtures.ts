@@ -448,13 +448,28 @@ export class Game {
     await this.clickAt(who);
     return who;
   }
+  /**
+   * A bare patch of floor in a room, once it stays put: something just set down is not in the scene until the next frame,
+   * however long a busy machine takes over it, and is squashed for a moment as it lands, showing floor it will stand over.
+   */
+  private async bareFloor(type: string) {
+    await this.settle();
+    let spot = await this.find('roomFloor', type);
+    for (;;) {
+      await this.page.waitForTimeout(100);
+      await this.settle();
+      const again = await this.find('roomFloor', type);
+      if (again.x === spot.x && again.y === spot.y) return again;
+      spot = again;
+    }
+  }
   /** Click a bare patch of floor in a room, which selects the room. */
   async clickRoom(type: string) {
-    await this.clickAt(await this.find('roomFloor', type));
+    await this.clickAt(await this.bareFloor(type));
   }
   /** Hold the mouse over a bare patch of floor in a room. */
   async hoverRoom(type: string) {
-    await this.hoverAt(await this.find('roomFloor', type));
+    await this.hoverAt(await this.bareFloor(type));
   }
   /** Hold the mouse over the lawn. */
   async hoverLawn() {

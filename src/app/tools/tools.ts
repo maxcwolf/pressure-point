@@ -903,7 +903,7 @@ export class Tools {
     if (ok) this.drawFire(placed, moving, drawing);
     // a rug being moved keeps its own pattern; a new one has the pattern picked for it
     const pattern = type === 'rug' ? (moving ? moving.pattern : this.rugPattern) : undefined;
-    this.view.setGhost({ ...placed, ok, pattern });
+    this.view.setGhost({ ...placed, ok, pattern, id: moving?.id ?? this.sim.s.nextId });
   }
 
   /**

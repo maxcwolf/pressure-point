@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import { fancy } from '../fx';
+import { crownOf } from '../surroundings/foliage';
 import { mergeStill } from './merge';
 import { blob, cached, corner, cyl, DARK, mat, put, sph } from './parts';
 import { bareCrowns, BARK, crownPlacement, habitOf, leafMaterial, type TreeSpot } from './tree';
@@ -81,8 +83,11 @@ export function buildStreetTrees(spots: readonly TreeSpot[]): THREE.Group {
     const trunk = 1 + (seed % 3) * 0.12;
     put(g, cyl(0.07, 0.09, trunk, 12), bark, x, trunk / 2 + 0.2, z);
     const leaves = leafMaterial(STREET_LEAVES[seed % STREET_LEAVES.length] ?? 0);
-    put(g, blob(0.56), leaves, x, trunk + 0.62, z).scale.set(1, 1.12, 1);
-    put(g, blob(0.34), leaves, x + 0.3, trunk + 0.35, z + 0.18);
+    const leafy = fancy();
+    const crown = put(g, leafy ? crownOf(1) : blob(0.56), leaves, x, trunk + 0.62, z);
+    crown.scale.set(1, 1.12, 1).multiplyScalar(leafy ? 0.56 : 1);
+    const low = put(g, leafy ? crownOf(2, 5) : blob(0.34), leaves, x + 0.3, trunk + 0.35, z + 0.18);
+    if (leafy) low.scale.setScalar(0.34);
     // bare in winter, a little smaller than the park's, in a habit and at a size and lean of its own
     crowns.push({ habit: habitOf(seed), placement: crownPlacement(x, trunk + 0.2, z, seed, 0.85) });
   }

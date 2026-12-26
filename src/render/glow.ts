@@ -194,13 +194,17 @@ export class GlowLayer {
     root.updateMatrixWorld(true);
     const { led } = partsOf(root);
     const list: Source[] = [];
-    root.traverse((o) => {
+    /** Take up the lights in an object, unless it says they are to have no halos. */
+    const gather = (o: THREE.Object3D) => {
+      if (o.userData.noHalos) return;
+      for (const c of o.children) gather(c);
       if (!(o as Partial<THREE.Mesh>).isMesh || (o as Partial<THREE.InstancedMesh>).isInstancedMesh) return;
       const mesh = o as THREE.Mesh;
       const m = mesh.material;
       if (!(m instanceof THREE.MeshStandardMaterial) || m === led || m.emissive.getHex() === 0) return;
       for (const lump of lumps(mesh.geometry)) list.push({ mesh, center: lump.center, radius: lump.radius });
-    });
+    };
+    gather(root);
     if (list.length) this.sources.set(root, list);
   }
 

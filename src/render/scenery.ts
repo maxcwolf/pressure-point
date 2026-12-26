@@ -27,6 +27,10 @@ import { LAWN, type Setting, type SETTINGS } from './setting';
 import { H_LOW, hash, OUTER_HT, OUTER_T, SHELL_TRIM } from './shared';
 import { SIGN_HALF, SIGN_LEG, signSpot } from './sign';
 import { onStorefront } from './storefront';
+import { buildFarm, buildVillage, FARM_Z, inFarm, inVillage } from './surroundings/country';
+import { buildBeds, buildStreet } from './surroundings/grounds';
+import { buildSeafront } from './surroundings/seafront';
+import { buildTowers } from './surroundings/towers';
 import type { Sides } from './turn';
 import { swayShadows } from './wind';
 
@@ -43,6 +47,7 @@ export function buildScenery(
   street = false,
 ): THREE.Group {
   const scene = buildSetting(fp, setting, colors, width, plots, street);
+  if (fancy()) scene.add(buildBeds(fp, plots, setting), buildStreet(fp, width, setting));
   // whatever sways in the wind casts a shadow that sways with it, and every tree lays a soft shade at its foot
   swayShadows(scene);
   groundTrees(scene);
@@ -82,7 +87,10 @@ function buildSetting(
   if (fancy()) {
     // the setting's pattern, the same one the floor paints on the lot's open ground, and what grows and lies on it
     dressLawn(LAWN, setting, width / 2 - 200, H / 2 + 200);
-    scene.add(buildGroundCover(setting, width, (x, y) => keptClear(fp, plots, x, y), street));
+    const taken = setting === 'park' ? inVillage(width) : setting === 'orchard' ? inFarm(width) : () => false;
+    scene.add(
+      buildGroundCover(setting, width, (x, y) => keptClear(fp, plots, x, y) || taken(x + 0.5, y + 0.5), street),
+    );
   }
   // drawn Plain, paving carries the floor's slabs on past the lot; any other ground is plain
   else plainLawn(LAWN, colors.kind === 'paving' ? pavingMap(width / 2 - 200, H / 2 + 200) : null);
@@ -99,8 +107,9 @@ function buildSetting(
     return scene;
   }
   if (setting === 'orchard') {
-    // apple trees in rows, wherever the lawn is clear
-    const rows = orchardRows(-6, width + 6, -6, H + 6).filter(
+    // apple trees in rows, wherever the lawn is clear, and drawn Full, none where the farm is
+    if (fancy()) scene.add(buildFarm(width));
+    const rows = orchardRows(-6, width + 6, fancy() ? FARM_Z + 1.5 : -6, H + 6).filter(
       (p) => !keptClear(fp, plots, Math.floor(p.x), Math.floor(p.z)),
     );
     scene.add(buildOrchard(rows.map((p, i) => ({ ...p, seed: Math.floor(hash(i, 5) * 97) }))));
@@ -109,10 +118,13 @@ function buildSetting(
   }
 
   if (street) scene.add(buildHighStreet(fp, width, plots));
+  // drawn Full there is a village and a creek behind the lot, which the trees stop short of
+  const village = fancy() && setting === 'park';
+  if (village) scene.add(buildVillage(width));
 
   // trees wherever there is lawn, or snow, and none on a high street's hedges or pavements
   const trees: TreeSpot[] = [];
-  for (let y = -3; y < H + 2; y++) {
+  for (let y = village ? -1 : -3; y < H + 2; y++) {
     for (let x = -4; x < width + 4; x++) {
       if (keptClear(fp, plots, x, y) || hash(x, y) > 0.2 || (street && y >= SIDEWALK_Y - 1)) continue;
       trees.push({
@@ -306,7 +318,7 @@ function buildDowntown(fp: Footprint, width: number, plots: readonly Rect[]): TH
     if (!onLot && !crossing) dashes.push({ x: x + 0.5, z: ROAD_Y[0] + 1 - 1 / 32 });
   }
   city.add(buildStreets(streets, dashes));
-  city.add(buildOffices(officeBlocks(width)));
+  city.add(fancy() ? buildTowers(officeBlocks(width)) : buildOffices(officeBlocks(width)));
 
   // a street tree every few tiles, rows set off from one another, wherever the plaza is clear
   const trees: TreeSpot[] = [];
@@ -394,6 +406,9 @@ export function streetLamps(openings: readonly [number, number][], width: number
   return lamps;
 }
 
+/** Where the pier runs out from, along the shore: behind the lot, in view as the game opens. */
+const PIER_X = 25;
+
 /** The sea behind the lot, a row of beach huts along the shore, and dune grass on the sand. */
 function buildSeaside(fp: Footprint, width: number, plots: readonly Rect[]): THREE.Group {
   const shore = new THREE.Group();
@@ -408,7 +423,8 @@ function buildSeaside(fp: Footprint, width: number, plots: readonly Rect[]): THR
     new THREE.MeshStandardMaterial({ color: 0xf4fbfc, roughness: 0.6 }),
   );
   foam.position.set(width / 2, -0.005, -1.8);
-  shore.add(sea, foam);
+  if (fancy()) shore.add(buildSeafront(width, PIER_X));
+  else shore.add(sea, foam);
   const huts: TreeSpot[] = [];
   for (let x = -12; x < width + 12; x += 2) huts.push({ x: x + 0.5, z: 0.6, seed: Math.floor(hash(x, 3) * 97) });
   const grass: TreeSpot[] = [];

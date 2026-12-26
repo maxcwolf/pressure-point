@@ -6,8 +6,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Season } from '../../core/format';
 import { must } from '../../core/util';
 import { owned } from '../disposal';
+import { fancy } from '../fx';
 import { coverFor } from '../ground-cover';
 import { hash } from '../shared';
+import { crownOf } from '../surroundings/foliage';
+import { surroundingsFor } from '../surroundings/seasons';
 import { sway } from '../wind';
 import { blob, cached, cyl, mat, type Piece } from './parts';
 
@@ -62,7 +65,7 @@ export const BRANCHES = sway(
 
 /**
  * Turn every tree's leaves to a season's colors, or take them off and leave the branches bare; and with them what
- * grows on the ground, flowers and weeds (see `coverFor`).
+ * grows on the ground, flowers and weeds (see `coverFor`) and in the surroundings (`surroundingsFor`).
  */
 export function leavesFor(season: Season) {
   const colors = LEAF_SEASONS[season];
@@ -70,6 +73,7 @@ export function leavesFor(season: Season) {
   colors?.forEach((color, i) => LEAVES[i]?.color.setHex(color));
   BRANCHES.visible = colors === null;
   coverFor(season);
+  surroundingsFor(season);
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -320,7 +324,7 @@ export function buildForest(spots: readonly TreeSpot[]): THREE.Group {
   forest.add(instanced(cyl(0.09, 0.13, 1, 16), mat(BARK, 0.9), trunks));
   LEAVES.forEach((material, i) => {
     const blobs = leaves[i] ?? [];
-    if (blobs.length) forest.add(instanced(blob(1), material, blobs));
+    if (blobs.length) forest.add(instanced(fancy() ? crownOf(i) : blob(1), material, blobs));
   });
   for (const mesh of bareCrowns(crowns)) forest.add(mesh);
   return forest;

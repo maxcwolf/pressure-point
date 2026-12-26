@@ -145,9 +145,9 @@ const FIRES: readonly Option[] = [
 
 /**
  * An item, with sliders and switches for whichever moving parts its model has. A painting can be of any center's
- * view, and something hung on a wall is shown on one.
+ * view, a potted plant any kind, and something hung on a wall is shown on one.
  */
-function itemSpecimen(type: ItemType, center?: CenterId): Specimen {
+function itemSpecimen(type: ItemType, center?: CenterId, look = 0): Specimen {
   const def = ITEMS[type];
   // a full trophy cabinet to begin with, so every cup is in the picture, and a few complaint slips on the spike
   const st: ItemCondition & { session: string; heating: boolean; chugging: boolean; level: number; fire: string } = {
@@ -168,13 +168,13 @@ function itemSpecimen(type: ItemType, center?: CenterId): Specimen {
     fire: '',
   };
   return {
-    id: center ? `item:${type}:${center}` : `item:${type}`,
+    id: center ? `item:${type}:${center}` : look ? `item:${type}:${look}` : `item:${type}`,
     group: 'Items',
-    name: center ? `${def.name} (${CENTERS[center].name})` : def.name,
+    name: center ? `${def.name} (${CENTERS[center].name})` : look ? `${def.name} (look ${look + 1})` : def.name,
     footprint: [def.w, def.h],
     /** Build the item, with controls for the parts of it that move. */
     build() {
-      const root = buildItem(type, { center });
+      const root = buildItem(type, { center, id: look });
       const parts = partsOf(root);
       const props = parts.session;
       const controls: Control[] = [];
@@ -1365,6 +1365,8 @@ export const CATALOG: readonly Specimen[] = [
     ...(Object.keys(CENTERS) as CenterId[])
       .filter((c) => c !== 'sandbox')
       .map((c) => itemSpecimen('landscape_painting', c)),
+    // each kind of potted plant
+    ...[1, 2, 3].map((look) => itemSpecimen('plant', undefined, look)),
   ].sort((a, b) => a.name.localeCompare(b.name)),
   ...(Object.keys(GAGS) as ItemType[]).map(machineSpecimen),
   ...CONDITIONS.map(guestSpecimen),
