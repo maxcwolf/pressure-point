@@ -10,7 +10,7 @@ import { buildAirConditioner } from './air-conditioner';
 import { buildAquarium } from './aquarium';
 import { buildArcadeMachine } from './arcade-machine';
 import { buildAuraWash } from './aura-wash';
-import { buildBench } from './bench';
+import { BENCHES, buildBench } from './bench';
 import { buildBigGong } from './big-gong';
 import { buildBin } from './bin';
 import { buildBonsai } from './bonsai';
@@ -56,14 +56,13 @@ import { buildNeedleCabinet } from './needle-cabinet';
 import { buildOctopus } from './octopus';
 import { buildOilTrolley } from './oil-trolley';
 import { buildPinPress } from './pin-press';
-import { buildPlant } from './plant';
+import { buildPlant, PLANTS } from './plant';
 import { buildPoolTable } from './pool-table';
 import { buildPostureScanner } from './posture-scanner';
 import { buildPracticeSpot } from './practice-spot';
 import { buildPrayerFlags } from './prayer-flags';
 import { buildRadiator } from './radiator';
 import { buildRattle } from './rattle';
-import { furnish, rebuilt } from './rebuilt';
 import { buildReceptionDesk } from './reception-desk';
 import { buildReikiAltar } from './reiki-altar';
 import { buildReikiTable } from './reiki-table';
@@ -97,9 +96,15 @@ import { buildWheelOfRebirth } from './wheel-of-rebirth';
 import { buildWhiteboard } from './whiteboard';
 import { buildWindChimes } from './wind-chimes';
 
+/** The items that come in several looks, and how many: which one an item has goes by its own number, so it keeps it. */
+export const LOOKS: Partial<Record<ItemType, number>> = { plant: PLANTS, bench: BENCHES };
+
+/** Which of its kind's looks an item has, by its own number: 0 for one that comes in one look only. */
+export const lookOf = (type: ItemType, id: number) => id % (LOOKS[type] ?? 1);
+
 /**
- * What builds each item's model. Every item type has to have one. A rug is built in its pattern, and a painting of the
- * view at its center.
+ * What builds each item's model. Every item type has to have one. A rug is built in its pattern, a painting of the
+ * view at its center, and a plant or a bench in one of its looks.
  */
 const BUILDERS: Record<ItemType, (g: THREE.Group, look?: string) => void> = {
   reception_desk: buildReceptionDesk,
@@ -109,10 +114,12 @@ const BUILDERS: Record<ItemType, (g: THREE.Group, look?: string) => void> = {
   massage_table: buildMassageTable,
   oil_trolley: buildOilTrolley,
   sofa: buildSofa,
-  bench: buildBench,
+  /** A bench with its cushion in one of its colors. */
+  bench: (g, look) => buildBench(g, Number(look ?? 0)),
   toilet: buildToilet,
   sink: buildSink,
-  plant: buildPlant,
+  /** A potted plant of one of its kinds. */
+  plant: (g, look) => buildPlant(g, Number(look ?? 0)),
   tea_station: buildTeaStation,
   snack_machine: buildSnackMachine,
   bin: buildBin,
@@ -200,23 +207,26 @@ const BUILDERS: Record<ItemType, (g: THREE.Group, look?: string) => void> = {
 export interface ItemLook {
   pattern?: RugPatternId | undefined;
   center?: CenterId | undefined;
-  /** The item's own number, which picks one of the looks a rebuilt model has for its kind. */
+  /** The item's own number, which picks its look where its kind has several. */
   id?: number | undefined;
 }
 
 /**
  * Build an item in its local frame: origin at the footprint center, +z is the front; for something hung on a wall,
- * the wall's face is at z = 0. A rug comes in its pattern, and a painting shows the view at its center.
+ * the wall's face is at z = 0. A rug comes in its pattern, a painting shows the view at its center, and a plant or a
+ * bench has the look its number gives it.
  */
 export function buildItem(type: ItemType, { pattern, center, id = 0 }: ItemLook = {}): THREE.Group {
   const g = new THREE.Group();
-  const own = rebuilt(type) ? furnish(g, type, id, (into) => BUILDERS[type](into)) : null;
-  if (own !== null) {
-    trimShadows(g);
-    mergeStill(g, `rebuilt:${type}:${own}`);
-    return g;
-  }
-  const look = type === 'rug' ? rugPattern(pattern) : type === 'landscape_painting' ? (center ?? 'sandbox') : undefined;
+  const own = lookOf(type, id);
+  const look =
+    type === 'rug'
+      ? rugPattern(pattern)
+      : type === 'landscape_painting'
+        ? (center ?? 'sandbox')
+        : own
+          ? `${own}`
+          : undefined;
   BUILDERS[type](g, look);
   trimShadows(g);
   mergeStill(g, look && look !== 'kilim' ? `item:${type}:${look}` : `item:${type}`);

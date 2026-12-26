@@ -16,6 +16,8 @@ const IDS = [
   ...Object.keys(CENTERS)
     .filter((c) => c !== 'sandbox')
     .map((c) => `item:landscape_painting:${c}`),
+  // each kind of potted plant, the bush being the plant's own
+  ...[1, 2, 3].map((look) => `item:plant:${look}`),
   // each machine playing its gag, with a guest inside it if it takes one
   ...Object.entries(ITEMS).flatMap(([type, def]) => (def.machine ? [`machine:${type}`] : [])),
   ...CONDITIONS.map((c) => `guest:${c.id}`),

@@ -105,12 +105,36 @@ export function withFar<T extends THREE.BufferGeometry>(shape: T, far: THREE.Buf
   return shape;
 }
 
+/** The materials for shapes that carry their own colors, by roughness: see `tintable`. */
+const tinted = new Map<number, THREE.MeshStandardMaterial>();
+
+/**
+ * The shared material for a shape that carries its parts' colors itself, a color at every corner: it draws each as the
+ * shared material of that color and this recorded roughness would, all in one draw call.
+ */
+export function tintable(rough: number): THREE.MeshStandardMaterial {
+  let m = tinted.get(rough);
+  if (!m) {
+    m = mat(0xffffff, rough).clone();
+    m.vertexColors = true;
+    tinted.set(rough, m);
+  }
+  return m;
+}
+
 /** What to draw in place of a shape seen from afar: its stand-in with fewer sides, or else the shape itself. */
 export const farShape = (shape: THREE.BufferGeometry) => farShapes.get(shape) ?? shape;
 
 /** A shared rounded box geometry. */
 export const rbox = (w: number, h: number, d: number, r = 0.05) =>
   cached(`b${w}|${h}|${d}|${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)));
+
+/**
+ * A shared box for small detail, its edges only beveled, for corners too fine to tell from round ones: a sixth of the
+ * triangles of `rbox`.
+ */
+export const bevel = (w: number, h: number, d: number, r: number) =>
+  cached(`v${w}|${h}|${d}|${r}`, () => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2, h / 2, d / 2)));
 
 /** The thinnest a structural member may be across, in meters (see the guideline at the top of this file). */
 export const MEMBER_MIN = 0.06;

@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 
 import { owned } from '../../disposal';
-import { cached, cyl, mat, partsOf, put, sph } from '../parts';
+import { cached, capsule, cyl, mat, partsOf, put, sph, torus } from '../parts';
+import { lathe } from './craft';
 
 /** Where the water spills over the rim of the upper bowl, and the surface of the pool it falls into, in meters. */
 const LIP = { r: 0.237, y: 0.795 };
@@ -143,4 +144,35 @@ export function buildFountain(g: THREE.Group) {
   const rings = [0, 1].map(() => water(g, ringShape(), froth(), LIP.y + 0.002));
   partsOf(g).orb = orb;
   partsOf(g).spill = { sheet, foam, rings };
+  // the basin carved round the pool, and the column fluted
+  const carved = mat(0xcfc7b8, 0.7);
+  put(
+    g,
+    lathe(
+      'fountain-basin',
+      [
+        [0.5, 0],
+        [0.49, 0.045],
+        [0.44, 0.1],
+        [0.44, 0.22],
+        [0.475, 0.255],
+        [0.45, 0.28],
+        [0.38, 0.265],
+        [0.36, 0.2],
+      ],
+      40,
+    ),
+    carved,
+  );
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    put(g, capsule(0.026, 0.08), carved, Math.cos(a) * 0.445, 0.155, Math.sin(a) * 0.445);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    put(g, capsule(0.017, 0.3), carved, Math.cos(a) * 0.09, 0.44, Math.sin(a) * 0.09);
+  }
+  put(g, torus(0.105, 0.022), carved, 0, 0.28, 0).rotation.x = Math.PI / 2;
+  put(g, torus(0.105, 0.02), carved, 0, 0.63, 0).rotation.x = Math.PI / 2;
+  put(g, torus(0.232, 0.017), carved, 0, 0.768, 0).rotation.x = Math.PI / 2;
 }
