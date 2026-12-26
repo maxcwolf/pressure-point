@@ -63,6 +63,7 @@ import { buildPracticeSpot } from './practice-spot';
 import { buildPrayerFlags } from './prayer-flags';
 import { buildRadiator } from './radiator';
 import { buildRattle } from './rattle';
+import { furnish, rebuilt } from './rebuilt';
 import { buildReceptionDesk } from './reception-desk';
 import { buildReikiAltar } from './reiki-altar';
 import { buildReikiTable } from './reiki-table';
@@ -199,14 +200,22 @@ const BUILDERS: Record<ItemType, (g: THREE.Group, look?: string) => void> = {
 export interface ItemLook {
   pattern?: RugPatternId | undefined;
   center?: CenterId | undefined;
+  /** The item's own number, which picks one of the looks a rebuilt model has for its kind. */
+  id?: number | undefined;
 }
 
 /**
  * Build an item in its local frame: origin at the footprint center, +z is the front; for something hung on a wall,
  * the wall's face is at z = 0. A rug comes in its pattern, and a painting shows the view at its center.
  */
-export function buildItem(type: ItemType, { pattern, center }: ItemLook = {}): THREE.Group {
+export function buildItem(type: ItemType, { pattern, center, id = 0 }: ItemLook = {}): THREE.Group {
   const g = new THREE.Group();
+  const own = rebuilt(type) ? furnish(g, type, id, (into) => BUILDERS[type](into)) : null;
+  if (own !== null) {
+    trimShadows(g);
+    mergeStill(g, `rebuilt:${type}:${own}`);
+    return g;
+  }
   const look = type === 'rug' ? rugPattern(pattern) : type === 'landscape_painting' ? (center ?? 'sandbox') : undefined;
   BUILDERS[type](g, look);
   trimShadows(g);

@@ -7,6 +7,7 @@ import type { PlacePreview } from '../core/sim/preview';
 import { Sim } from '../core/sim/sim';
 import type { GameState } from '../core/state/types';
 import { accessTile, itemDims, wallSpotsOf } from '../core/world';
+import { useRebuilt } from '../render/models/items/rebuilt';
 import { View } from '../render/view';
 import { loadCampaign, recordGame } from '../storage/campaign';
 import { loadControls } from '../storage/controls';
@@ -66,6 +67,8 @@ export function startGame({ canvas, audio, state, exit, updates, fullScreen }: G
 
   // the scene is drawn as the Graphics setting says, which the view reads as it is built
   applyGraphics();
+  // a dev build can show the rebuilt item models, to compare them with the game's own (`?items=all`)
+  if (import.meta.env.DEV) useRebuilt(new URLSearchParams(location.search).get('items')?.split(',') ?? []);
   const view = new View(canvas, sim);
   const refresh = createRefresh();
   const tools = new Tools(

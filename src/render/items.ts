@@ -212,7 +212,7 @@ export class ItemsLayer {
         this.glow?.remove(old.group);
         disposeOwned(old.group);
       }
-      const model = buildItem(it.type, { pattern: it.pattern, center: this.sim.s.center });
+      const model = buildItem(it.type, { pattern: it.pattern, center: this.sim.s.center, id: it.id });
       const group = hung && !hung.tall ? ghostHung(model) : model;
       const plate = upgradePlate(it.type, it.level);
       if (plate) group.add(plate);
