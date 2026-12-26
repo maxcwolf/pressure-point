@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Item model picks</title>
+    <meta
+      name="claude:search"
+      content="Old and new models of forty-four furniture and equipment items for Pressure Point, a cozy 3D wellness-center management game, shot side by side in the same light. Click the picture you prefer for each item and copy the list. Also shows whole rooms with and without new lighting, and new surroundings outdoors. Bright teal and sand page; a picker, options page or visual comparison."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fffdf8, #0d2b2e);
+        --ink: light-dark(#173a3f, #eef7f2);
+        --soft: light-dark(#4b686b, #b4cfcd);
+        --sand: light-dark(#f7e6c4, #143c40);
+        --teal: #0e5c60;
+        --coral: #ff6b4a;
+        --line: light-dark(#dccfae, #2a5a5e);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 Nunito,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: 96px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Fredoka, 'Arial Rounded MT Bold', sans-serif;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(30px, 4.6vw, 48px);
+      }
+      h2 {
+        font-size: clamp(25px, 3.2vw, 36px);
+        font-weight: 600;
+      }
+      h3 {
+        font-size: 19px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0.6em 0 0;
+        max-width: 66ch;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      section {
+        padding-block: clamp(28px, 4vw, 56px);
+        padding-inline: max(16px, calc((100vw - 1240px) / 2));
+      }
+      .hero {
+        background: var(--teal);
+        color: #f4fbf7;
+      }
+      .hero p {
+        color: #d5ebe5;
+      }
+      .sand {
+        background: var(--sand);
+      }
+      .rooms {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .rooms b {
+        font:
+          600 17px/1.25 Fredoka,
+          sans-serif;
+        align-self: end;
+      }
+      .rooms img,
+      .out img {
+        border-radius: 10px;
+      }
+      .rooms img.pick {
+        outline: 5px solid var(--coral);
+        outline-offset: -1px;
+      }
+      .out {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        margin-top: 22px;
+      }
+      .out h3 {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        color: var(--soft);
+        font-size: 15px;
+        margin-top: 4px;
+      }
+      #items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+        gap: 26px 22px;
+        margin-top: 24px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .pair button {
+        appearance: none;
+        border: 5px solid transparent;
+        border-radius: 14px;
+        background: none;
+        padding: 0;
+        color: var(--ink);
+        font:
+          600 15px/1.3 Nunito,
+          sans-serif;
+        cursor: pointer;
+        overflow: hidden;
+        text-align: center;
+      }
+      .pair button span {
+        display: block;
+        padding: 6px 4px 8px;
+      }
+      .pair button[aria-pressed='true'] {
+        border-color: var(--coral);
+        background: var(--sand);
+      }
+      button:focus-visible {
+        outline: 3px solid #2fa8a0;
+        outline-offset: 2px;
+      }
+      .why {
+        color: var(--soft);
+        font-size: 15px;
+        margin: 2px 0 0;
+      }
+      .bar {
+        position: fixed;
+        inset: auto 0 0;
+        background: var(--teal);
+        color: #f4fbf7;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+      }
+      .bar button {
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 22px;
+        border: 2px solid #f4fbf7;
+        background: transparent;
+        color: #f4fbf7;
+        font:
+          600 16px Nunito,
+          sans-serif;
+        cursor: pointer;
+      }
+      .bar #copy {
+        background: var(--coral);
+        border-color: var(--coral);
+        color: #2a0d05;
+      }
+      #list {
+        width: 100%;
+        min-height: 110px;
+        margin-top: 14px;
+        padding: 12px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Nunito,
+          sans-serif;
+      }
+      @media (max-width: 640px) {
+        .out {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rooms {
+          gap: 6px;
+        }
+        .rooms b {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <h1>New items, without the new lighting</h1>
+      <p>
+        The same rooms three ways. The middle column is the rebuilt items in the light the game has now, with no lamp
+        glow, no shiny floors and no wall panels. To my eye most of what looked wrong indoors was the lighting, in the
+        right column.
+      </p>
+      <div class="rooms" id="rooms">
+        <b>The game today</b><b>New items, today's light</b><b>New items, showcase light</b>
+      </div>
+    </section>
+    <section>
+      <h2>Pick an item at a time</h2>
+      <p>
+        Click the picture you prefer. The coral frame is the pick, and each starts on the one I would choose, so you
+        only need to change the ones you disagree with. When you are done, copy the list and paste it to me.
+      </p>
+      <div id="items"></div>
+    </section>
+    <section class="sand">
+      <h2>Your list</h2>
+      <p>This is what the copy button copies. You can also select it here.</p>
+      <textarea id="list" readonly aria-label="Your picks as text"></textarea>
+    </section>
+    <section>
+      <h2>Outdoors, in today's light</h2>
+      <p>
+        The surroundings on their own, as they would go into the game. Indoors is unchanged. These are real frames from
+        the opening view of each center in summer.
+      </p>
+      <div class="out" id="out"></div>
+    </section>
+    <div class="bar">
+      <span id="count" role="status"></span>
+      <button id="copy" type="button">Copy my picks</button>
+      <button id="reset" type="button">Back to the suggestions</button>
+    </div>
+    <script>
+      {
+        const P = 'pictures/';
+        // [id, name, new picture, whether the new one is suggested, why, old picture]
+        const ITEMS = [
+          ['reception_desk', 'Reception Desk'],
+          ['bench', 'Bench', , , 'Comes with a cushion in one of four colors.'],
+          [
+            'plant-leafy',
+            'Potted Plant: broad leaves',
+            'plant-look1',
+            ,
+            'Plants would come in several kinds.',
+            'plant-old',
+          ],
+          ['plant-sword', 'Potted Plant: snake plant', 'plant-look2', , '', 'plant-old'],
+          ['plant-palm', 'Potted Plant: palm', 'plant-look3', , '', 'plant-old'],
+          ['plant-bush', 'Potted Plant: bush', 'plant-look0', false, 'The stray leaves look like spikes.', 'plant-old'],
+          ['topiary', 'Topiary', , false, 'Same spikes. The smooth one reads as clipped.'],
+          ['salt_lamp', 'Salt Lamp', , false, 'Too red, and it lost its soft glow.'],
+          ['massage_table', 'Massage Table'],
+          ['acu_table', 'Acupuncture Table'],
+          ['reiki_table', 'Reiki Table'],
+          ['lounger', 'Lounger'],
+          ['oil_trolley', 'Oil Cart'],
+          ['stone_warmer', 'Stone Warmer'],
+          ['cupping_cart', 'Cupping Cart'],
+          ['needle_cabinet', 'Needle Cabinet'],
+          ['moxa_burner', 'Moxa Burner'],
+          ['stretch_rack', 'Stretch Rack'],
+          ['gong', 'Gong'],
+          ['singing_bowls', 'Singing Bowls'],
+          ['sound_mat', 'Sound Bath Mat'],
+          ['reiki_altar', 'Reiki Altar'],
+          ['crystal_grid', 'Crystal Grid'],
+          ['consult_desk', 'Consultation Desk'],
+          ['cabinet', 'Chart Cabinet'],
+          ['sofa', 'Squishy Couch'],
+          ['coffee_machine', 'Espresso Machine'],
+          ['pool_table', 'Pool Table'],
+          ['staff_fridge', 'Staff Fridge'],
+          ['toilet', 'Toilet Stall'],
+          ['sink', 'Sink'],
+          ['shop_counter', 'Shop Counter'],
+          ['snack_machine', 'Granola Dispenser'],
+          ['tea_station', 'Herbal Tea Station'],
+          ['water_cooler', 'Water Cooler'],
+          ['magazine_rack', 'Magazine Rack'],
+          ['bin', 'Trash Can'],
+          ['fire_extinguisher', 'Fire Extinguisher'],
+          ['whiteboard', 'Whiteboard'],
+          ['study_desk', 'Study Desk'],
+          ['bookcase', 'Bookcase'],
+          ['koi_pond', 'Koi Pond'],
+          ['fountain', 'Zen Fountain'],
+          ['aquarium', 'Aquarium'],
+        ].map(([id, name, fresh = id + '-new', yes = true, why = '', old = id + '-old']) => ({
+          id,
+          name,
+          fresh,
+          yes,
+          why,
+          old,
+        }));
+        const $ = (id) => document.getElementById(id);
+        const KEY = 'pp-item-picks';
+        const picks = Object.fromEntries(ITEMS.map((i) => [i.id, i.yes]));
+        const take = (saved) => {
+          for (const i of ITEMS) if (typeof saved?.[i.id] === 'boolean') picks[i.id] = saved[i.id];
+        };
+        try {
+          take(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+        } catch {}
+
+        const ROOMS = [
+          ['treatment', 'the Acupuncture and Massage rooms'],
+          ['sound', 'the Sound and Reiki rooms'],
+          ['staff', 'the Staff Room and the Consultation Room'],
+          ['hall', 'the hall with the Reception Desk'],
+        ];
+        $('rooms').insertAdjacentHTML(
+          'beforeend',
+          ROOMS.map(([r, alt]) =>
+            [
+              ['today', 'as they are today'],
+              ['models', "with new items in today's light"],
+              ['lit', 'with new items in the showcase light'],
+            ]
+              .map(
+                ([k, how]) =>
+                  `<img ${k === 'models' ? 'class="pick"' : ''} src="${P}room-${k}-${r}.jpg" width="1000" height="722" alt="${alt}, ${how}">`,
+              )
+              .join(''),
+          ).join(''),
+        );
+        $('out').innerHTML = [
+          ['boardwalk', 'The Boardwalk'],
+          ['willow', 'Willow Lane'],
+          ['orchard', 'The Orchard Estate'],
+          ['exchange', 'The Exchange'],
+        ]
+          .map(
+            ([c, name]) =>
+              `<h3>${name}</h3>` +
+              [
+                ['before', 'Today'],
+                ['after', 'New surroundings'],
+              ]
+                .map(
+                  ([k, label]) =>
+                    `<figure><img loading="lazy" src="${P}${k}-${c}.jpg" width="1400" height="875" alt="${name}, ${label.toLowerCase()}"><figcaption>${label}</figcaption></figure>`,
+                )
+                .join(''),
+          )
+          .join('');
+        $('items').innerHTML = ITEMS.map(
+          (i) =>
+            `<article><h3>${i.name}</h3>${i.why ? `<p class="why">${i.why}</p>` : ''}<div class="pair">` +
+            [
+              [false, i.old, 'Today'],
+              [true, i.fresh, 'New'],
+            ]
+              .map(
+                ([fresh, pic, label]) =>
+                  `<button type="button" id="${i.id}-${fresh ? 'new' : 'old'}" data-id="${i.id}" data-new="${fresh}"><img loading="lazy" src="${P}${pic}.jpg" width="760" height="570" alt="${i.name}, ${label.toLowerCase()}"><span>${label}</span></button>`,
+              )
+              .join('') +
+            `</div></article>`,
+        ).join('');
+
+        const draw = () => {
+          for (const b of document.querySelectorAll('.pair button'))
+            b.setAttribute('aria-pressed', String(picks[b.dataset.id] === (b.dataset.new === 'true')));
+          const [yes, no] = [ITEMS.filter((i) => picks[i.id]), ITEMS.filter((i) => !picks[i.id])];
+          $('count').textContent = `${yes.length} new, ${no.length} kept as today`;
+          $('list').value =
+            `Use the new model for: ${yes.map((i) => i.name).join(', ') || 'none'}.\n\n` +
+            `Keep today's model for: ${no.map((i) => i.name).join(', ') || 'none'}.`;
+        };
+        const save = () => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(picks));
+          } catch {}
+          draw();
+        };
+        $('items').addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          picks[b.dataset.id] = b.dataset.new === 'true';
+          save();
+        });
+        $('reset').addEventListener('click', () => {
+          for (const i of ITEMS) picks[i.id] = i.yes;
+          save();
+        });
+        $('copy').addEventListener('click', async () => {
+          let done = true;
+          try {
+            await navigator.clipboard.writeText($('list').value);
+          } catch {
+            done = false;
+            $('list').focus();
+            $('list').select();
+          }
+          $('copy').textContent = done ? 'Copied' : 'Select the list and copy it';
+          setTimeout(() => ($('copy').textContent = 'Copy my picks'), 2500);
+        });
+        window.claude?.hot?.snapshot(() => picks);
+        window.claude?.hot?.ready?.((d) => {
+          take(d);
+          draw();
+        });
+        draw();
+      }
+    </script>
+  </body>
+</html>
