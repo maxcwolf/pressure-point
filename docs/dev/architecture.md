@@ -138,7 +138,7 @@ End-to-end tests find things by meaning (`game.clickItem('bench')`), not by scre
 
 ## Common changes
 
-**Add an item.** Add its type to `ItemType` and an entry to `ITEMS` in `core/data/`, then a model in `render/models/items/` and a line in that folder's `index.ts`. What several models are made of (turned shapes, brass, bottles, a cart, the padded table) is in `craft.ts` there. An item that comes in several looks, as plants and benches do, has them counted in `LOOKS` and gets one by its own number, which the placement preview shows too. Parts that differ only in color are merged into one shape that carries its colors (`models/merge.ts`), so a new color costs nothing to draw but a new roughness costs a draw call. The compiler will not build until every item type has a model.
+**Add an item.** Add its type to `ItemType` and an entry to `ITEMS` in `core/data/`, then a model in `render/models/items/` and a line in that folder's `index.ts`. What several models are made of (turned shapes, brass, bottles, a cart, the padded table) is in `craft.ts` there. An item that comes in several looks, as plants and benches do, has them counted in `LOOKS` and gets one by its own number, which the placement preview shows too. Still parts are merged into one shape that carries their colors and roughness (`models/merge.ts`), so a new color costs nothing to draw, but a part that glows, is see-through or moves costs a draw call. The compiler will not build until every item type has a model.
 
 **Add a center.** Add its id to `CenterId` and an entry to `CENTERS`: a plot that passes `plotFits`, starting money and three stars of goals. A new kind of objective is a case in `GoalSpec` and in `objectiveFor`.
 

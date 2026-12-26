@@ -51,7 +51,7 @@ describe('merging the parts of an item that never move', () => {
     const wood = mat(0x8f5f38);
     put(g, rbox(1, 0.1, 1), wood, 0, 1, 0);
     put(g, rbox(0.1, 1, 0.1), wood, 0.4, 0.5, 0.4);
-    put(g, sph(0.2), mat(0xffffff), 0, 1.3, 0);
+    put(g, sph(0.2), mat(0xffffff, 0.9), 0, 1.3, 0);
     mergeStill(g, 'test:table');
     const meshes = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh);
     expect(meshes).toHaveLength(2);
@@ -63,10 +63,10 @@ describe('merging the parts of an item that never move', () => {
     expect(box.max.x).toBeCloseTo(0.5);
   });
 
-  it('merges parts that differ only in color into one mesh that carries their colors', () => {
+  it('merges parts that differ only in color and roughness into one mesh that carries both', () => {
     const g = new THREE.Group();
     put(g, rbox(1, 0.1, 1), mat(0xff0000, 0.7), 0, 1, 0);
-    put(g, sph(0.2), mat(0x0000ff, 0.7), 0, 1.3, 0);
+    put(g, sph(0.2), mat(0x0000ff, 0.5), 0, 1.3, 0);
     put(g, sph(0.2), mat(0x00ff00, 0.7, 1), 0, 2, 0);
     mergeStill(g, 'test:colors');
     const meshes = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh);
@@ -74,10 +74,9 @@ describe('merging the parts of an item that never move', () => {
     expect(meshes).toHaveLength(2);
     const both = meshes.find((m) => (m.material as THREE.MeshStandardMaterial).vertexColors)!;
     const colors = both.geometry.getAttribute('color');
-    expect([colors.getX(0), colors.getY(0), colors.getZ(0)]).toEqual([1, 0, 0]);
+    expect([colors.getX(0), colors.getY(0), colors.getZ(0), colors.getW(0)]).toEqual([1, 0, 0, expect.closeTo(0.7)]);
     const last = colors.count - 1;
-    expect([colors.getX(last), colors.getY(last), colors.getZ(last)]).toEqual([0, 0, 1]);
-    expect((both.material as THREE.MeshStandardMaterial).roughness).toBe(0.7);
+    expect([colors.getX(last), colors.getY(last), colors.getZ(last), colors.getW(last)]).toEqual([0, 0, 1, 0.5]);
   });
 
   it('leaves alone a model built differently from the first of its kind', () => {

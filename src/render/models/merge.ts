@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { isOwned, owned } from '../disposal';
-import { plainRoughness, tintable } from './parts';
+import { carried, surfaceOf } from './parts';
 
 /** The merged shapes made for each kind of model, kept for good and shared by every copy, like those in parts.ts. */
 const merged = new Map<string, (THREE.BufferGeometry | null)[]>();
@@ -30,16 +30,16 @@ function still(o: THREE.Object3D, root: THREE.Object3D, moving: Set<THREE.Object
 
 /**
  * What has to match for parts to be merged: their shadows, the kind of shape data they hold, and their material, but
- * for shared ones that differ only in color, whose parts go into one shape with their colors in it.
+ * for shared ones that differ only in color and roughness, whose parts go into one shape with those in it.
  */
 function bucketKey(m: THREE.Mesh) {
   const attributes = Object.keys(m.geometry.attributes).sort().join();
   const material = m.material as THREE.Material;
-  return `${plainRoughness(material) ?? material.uuid}|${m.castShadow}|${m.receiveShadow}|${attributes}`;
+  return `${surfaceOf(material) ?? material.uuid}|${m.castShadow}|${m.receiveShadow}|${attributes}`;
 }
 
-/** Do these parts come in more than one color, so the shape they are merged into has to carry their colors? */
-const colorful = (parts: THREE.Mesh[]) => parts.some((m) => m.material !== parts[0]?.material);
+/** Are these parts of more than one material, so the shape they are merged into has to carry their colors? */
+const mixed = (parts: THREE.Mesh[]) => parts.some((m) => m.material !== parts[0]?.material);
 
 /** A part's shape as it stands in the model, listing its corners in order if it has no list, and colored if asked. */
 function placed(m: THREE.Mesh, toRoot: THREE.Matrix4, colored: boolean) {
@@ -47,10 +47,10 @@ function placed(m: THREE.Mesh, toRoot: THREE.Matrix4, colored: boolean) {
   const n = shape.getAttribute('position').count;
   if (!shape.index) shape.setIndex(Array.from({ length: n }, (_, i) => i));
   if (colored) {
-    const { r, g, b } = (m.material as THREE.MeshStandardMaterial).color;
-    const colors = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) colors.set([r, g, b], i * 3);
-    shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const { color, roughness } = m.material as THREE.MeshStandardMaterial;
+    const colors = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) colors.set([color.r, color.g, color.b, roughness], i * 4);
+    shape.setAttribute('color', new THREE.BufferAttribute(colors, 4));
   }
   return shape;
 }
@@ -85,7 +85,7 @@ export function mergeStill(root: THREE.Object3D, kind?: string) {
   if (!shapes) {
     shapes = groups.map((b) => {
       // null if the shapes cannot be merged after all, whatever the types say
-      const colored = colorful(b);
+      const colored = mixed(b);
       const shape = mergeGeometries(
         b.map((m) => placed(m, toRoot, colored)),
         false,
@@ -104,8 +104,8 @@ export function mergeStill(root: THREE.Object3D, kind?: string) {
     const shape = shapes[i];
     const first = b[0];
     if (!shape || !first) return;
-    const rough = colorful(b) ? plainRoughness(first.material) : undefined;
-    const mesh = new THREE.Mesh(shape, rough === undefined ? first.material : tintable(rough));
+    const kind = mixed(b) ? surfaceOf(first.material as THREE.Material) : undefined;
+    const mesh = new THREE.Mesh(shape, kind ? carried(kind) : first.material);
     mesh.castShadow = first.castShadow;
     mesh.receiveShadow = first.receiveShadow;
     root.add(mesh);
