@@ -139,11 +139,11 @@ function cuppingCart(g: G) {
 /** The Stone Warmer: a tiled brazier on turned feet, its copper bowl heaped with stones over the coals. */
 function stoneWarmer(g: G) {
   for (const [sx, sz] of CORNERS) put(g, sph(0.05, 14), mat(BRASS, 0.3), sx * 0.27, 0.045, sz * 0.21);
-  put(g, rbox(0.7, 0.4, 0.58, 0.04), mat(0x46505c, 0.5), 0, 0.28, 0);
-  // rows of glazed tiles round it
+  put(g, rbox(0.7, 0.4, 0.58, 0.04), mat(0x3c414b, 0.5), 0, 0.28, 0);
+  // rows of dark glazed tiles round it
   for (let r = 0; r < 2; r++)
     for (let c = 0; c < 4; c++) {
-      const tile = mat((r + c) % 2 ? 0x2f7f86 : 0xf0e5d0, 0.2);
+      const tile = mat((r + c) % 2 ? 0x4e5560 : 0x5f6672, 0.24);
       put(g, rbox(0.148, 0.148, 0.02, 0.01), tile, -0.24 + c * 0.16, 0.2 + r * 0.16, 0.29);
       if (c < 3)
         for (const s of [-1, 1])
@@ -208,30 +208,31 @@ function gong(g: G) {
     put(g, sph(0.05, 12), gold, s * 1.09, 1.62, 0);
   }
   put(g, rbox(1.4, 0.05, 0.06, 0.02), wood, 0, 0.2, 0);
+  // a bright beaten face inside a dark turned-back rim, with a dark boss in the middle to strike
   const disc = put(
     g,
     lathe(
       'gong-disc',
       [
-        [0, 0.075],
-        [0.09, 0.07],
-        [0.13, 0.03],
-        [0.17, 0.022],
-        [0.4, 0.03],
-        [0.53, 0.012],
-        [0.59, -0.02],
-        [0.6, -0.07],
+        [0.53, -0.02],
+        [0.52, 0.008],
+        [0.4, 0.028],
+        [0.2, 0.034],
+        [0, 0.03],
       ],
       56,
     ),
-    mat(0xc9963f, 0.24, 0.06),
+    mat(0xe0ac48, 0.3, 0.1),
     0,
     0.86,
     0,
   );
   disc.rotation.x = Math.PI / 2;
-  put(g, cyl(0.585, 0.585, 0.012, 48), mat(0x8a6420, 0.35), 0, 0.86, -0.035).rotation.x = Math.PI / 2;
-  for (const r of [0.24, 0.34, 0.45]) put(g, torus(r, 0.007), mat(0x9a6f24, 0.3), 0, 0.86, 0.034);
+  const dark = mat(0x8a6420, 0.3);
+  put(g, cyl(0.585, 0.585, 0.012, 48), dark, 0, 0.86, -0.03).rotation.x = Math.PI / 2;
+  put(g, torus(0.565, 0.046), dark, 0, 0.86, -0.004);
+  for (const r of [0.27, 0.41]) put(g, torus(r, 0.008), mat(0xb98530, 0.3), 0, 0.86, r < 0.3 ? 0.032 : 0.026);
+  put(g, sph(0.15, 28), mat(0xa77a2c, 0.28), 0, 0.86, 0.02).scale.z = 0.42;
   for (const x of [-0.3, 0.3]) {
     put(g, cyl(0.013, 0.013, 0.16, 8), mat(0xb8364a, 0.8), x, 1.43, 0);
     put(g, sph(0.026, 10), mat(0xb8364a, 0.8), x, 1.37, 0);
@@ -913,13 +914,11 @@ function sink(g: G) {
         0.9 + r * 0.104,
         -0.434,
       );
-  put(g, rbox(0.54, 0.5, 0.03, 0.014), mat(BRASS, 0.3), 0, 1.3, -0.428);
-  put(g, cyl(0.27, 0.27, 0.03, 36), mat(BRASS, 0.3), 0, 1.52, -0.428).rotation.x = Math.PI / 2;
-  put(g, rbox(0.48, 0.48, 0.034, 0.008), mat(0xcdeaf4, 0.04), 0, 1.31, -0.424);
-  put(g, cyl(0.24, 0.24, 0.034, 36), mat(0xcdeaf4, 0.04), 0, 1.52, -0.424).rotation.x = Math.PI / 2;
+  put(g, rbox(0.56, 0.58, 0.03, 0.014), mat(BRASS, 0.3), 0, 1.37, -0.428);
+  put(g, rbox(0.5, 0.52, 0.034, 0.008), mat(0xcdeaf4, 0.04), 0, 1.37, -0.424);
   for (const [x, y, l] of [
-    [-0.07, 1.42, 0.32],
-    [0.02, 1.36, 0.2],
+    [-0.07, 1.42, 0.3],
+    [0.03, 1.36, 0.19],
   ] as const)
     put(g, rbox(0.022, l, 0.004, 0.002), mat(0xf4fcff, 0.1), x, y, -0.4055).rotation.z = -0.55;
   const china = mat(WHITE, 0.14);
@@ -1373,14 +1372,14 @@ export function fountain(g: G, plain: (g: G) => void) {
     lathe(
       'fountain-basin',
       [
-        [0.36, 0.2],
-        [0.38, 0.265],
-        [0.45, 0.28],
-        [0.475, 0.255],
-        [0.44, 0.22],
-        [0.44, 0.1],
-        [0.49, 0.045],
         [0.5, 0],
+        [0.49, 0.045],
+        [0.44, 0.1],
+        [0.44, 0.22],
+        [0.475, 0.255],
+        [0.45, 0.28],
+        [0.38, 0.265],
+        [0.36, 0.2],
       ],
       40,
     ),
