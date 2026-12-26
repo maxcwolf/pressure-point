@@ -35,7 +35,7 @@ import {
 } from './models/preparations';
 import { hash, OUTER_PANE_H, OUTER_PANE_Y0, OUTER_T } from './shared';
 import { nearSides, type Sides, type Turn } from './turn';
-import { LOW_INLAY, windowSpans } from './windows';
+import { HUNG_DEEP, LOW_INLAY, windowSpans } from './windows';
 
 /** A run of windows in the building's outer wall: the side it is on, the line of the wall's inside face, and its tiles. */
 export interface OuterWindow {
@@ -101,8 +101,6 @@ export const PLANKS = 3;
 const PLANK_H = 0.17;
 const PLANK_D = 0.03;
 const PLANK_OVER = 0.06;
-/** How far a window's frame stands out from the inside face of the building's wall (see `windowBoxes`). */
-const FRAME_OUT = 0.06;
 /** The most a plank is tilted, in radians. */
 const PLANK_TILT = 0.05;
 /** How tall the plank laid over a window cut low is: over its glass and the tops of its bars. */
@@ -134,7 +132,7 @@ export function windowPlanks(win: OuterWindow, tall: boolean): Plank[] {
       });
       continue;
     }
-    const across = win.line - outward * (FRAME_OUT + 0.005 + PLANK_D / 2);
+    const across = win.line - outward * (HUNG_DEEP + 0.005 + PLANK_D / 2);
     for (let i = 0; i < PLANKS; i++) {
       const nudge = (hash(p * 7 + i, win.line * 3 + outward) - 0.5) * 0.08;
       planks.push({

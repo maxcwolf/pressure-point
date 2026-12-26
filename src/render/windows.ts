@@ -5,7 +5,7 @@
 // where each tile meets the next. Nothing here draws anything, so it can be tested without a renderer.
 
 import type { WallBox, WallMaterial } from './room-walls';
-import { H_LOW } from './shared';
+import { CAP_BACK, capH, H_LOW, riseOf } from './shared';
 
 /** A window to build, spanning whole tiles along one wall. */
 export interface WindowSpec {
@@ -39,6 +39,26 @@ export interface WindowSpec {
 const JAMB = 0.06;
 const BAR = 0.04;
 const RAIL = 0.05;
+/**
+ * How far a window hung on the building's wall stands out from it: a little more than a room's own frame is wide, so
+ * the two are never level where a room's window meets the building's wall.
+ */
+export const HUNG_DEEP = 0.066;
+/**
+ * How far the glass of a window cut low lies below the trim it stands in for, which crosses it at a room's corner, and
+ * how far its bars stand over that trim: still under the frame of the same window standing tall in the room next door.
+ */
+const GLASS_SET = 0.02;
+const BARS_OVER = 0.012;
+/**
+ * The top of the ledge of a window in a room's own wall, below its glass: under the trim, bars and glass, all told, of
+ * a window or a wall cut low next door, which it reaches through over.
+ */
+const LEDGE_TOP = 0.062;
+/** How far that ledge stands out from the wall: enough to catch the sliver of sun that comes in over the sill. */
+const LEDGE_REACH = 0.076;
+/** How far in from the frame's sides its foot is, behind the end of the bars of the same window cut low next door. */
+const FOOT_IN = 0.02;
 /** How far the ledge reaches past the frame at each end, and how far it stands out from the wall. */
 const LEDGE_OVER = 0.04;
 const LEDGE_OUT = 0.06;
@@ -47,11 +67,11 @@ const TRANSOM = 0.58;
 
 /**
  * The top of a stub of wall cut low, and how tall and deep the strip of glass set along it is: a room's own wall stops
- * at `H_LOW`, where its trim would run, so the glass takes the trim's place; the building's wall runs on under its teal
- * cap, so the glass lies along the top of the cap.
+ * at `H_LOW`, where its trim would run, so the glass takes the trim's place, set just below it; the building's wall
+ * runs on under its teal cap, so the glass lies along the top of the cap.
  */
 export const LOW_INLAY = {
-  room: { y0: H_LOW, h: 0.07, over: 0.05 },
+  room: { y0: H_LOW, h: capH(false) - GLASS_SET, over: 0.05 },
   building: { y0: H_LOW + 0.12, h: 0.03, over: -0.08 },
 } as const;
 
@@ -73,9 +93,13 @@ export function windowBoxes(w: WindowSpec): WallBox[] {
     // a little proud of it so the window's tiles still show
     const inlay = w.inset ? LOW_INLAY.room : LOW_INLAY.building;
     const deep = thick + inlay.over;
+    const proud = w.inset ? capH(horizontal) + BARS_OVER - inlay.h : 0.01;
     box(a + JAMB, b - JAMB, inlay.y0, inlay.h, deep, glass);
-    for (const p of [a, b - JAMB]) box(p, p + JAMB, inlay.y0, inlay.h + 0.01, deep + 0.02, frame);
-    for (const t of joins) box(t - BAR / 2, t + BAR / 2, inlay.y0, inlay.h + 0.01, deep + 0.02, frame);
+    // in a room's own wall its ends reach over the ends of the trim either side, which a wall next door may be level with
+    const over = w.inset ? CAP_BACK : 0;
+    box(a - over, a + JAMB, inlay.y0, inlay.h + proud, deep + 0.02, frame);
+    box(b - JAMB, b + over, inlay.y0, inlay.h + proud, deep + 0.02, frame);
+    for (const t of joins) box(t - BAR / 2, t + BAR / 2, inlay.y0, inlay.h + proud, deep + 0.02, frame);
     return boxes;
   }
 
@@ -83,18 +107,23 @@ export function windowBoxes(w: WindowSpec): WallBox[] {
   const top = sill + pane;
   // set into a room's wall the window fills its depth; hung on the building's wall it stands on the inside face
   const face = w.inset ? 0 : thick / 2;
-  const deep = w.inset ? thick + 0.03 : 0.06;
+  const deep = w.inset ? thick + 0.03 : HUNG_DEEP;
+  const rise = w.inset ? riseOf(horizontal) : 0;
   const at = w.inset ? 0 : face + deep / 2;
   box(a + JAMB, b - JAMB, sill, pane, 0.03, glass, w.inset ? 0 : face + 0.015);
-  box(a, b, sill - RAIL + 0.02, RAIL, deep, frame, at);
-  box(a, b, top - 0.02, RAIL, deep, frame, at);
+  box(a, b, sill - RAIL + 0.02, RAIL + rise, deep, frame, at);
+  box(a, b, top - 0.02, RAIL + rise, deep, frame, at);
   for (const p of [a, b - JAMB]) box(p, p + JAMB, sill, pane, deep, frame, at);
   // the bars: one up each join between tiles, and one across the whole window
   for (const t of joins) box(t - BAR / 2, t + BAR / 2, sill, pane, deep * 0.8, frame, at);
   box(a + JAMB, b - JAMB, sill + pane * TRANSOM - 0.015, 0.03, deep * 0.8, frame, at);
   // the ledge under it: through the wall and out both sides for a room's wall, out from the face for the building's
-  if (w.inset) box(a - LEDGE_OVER, b + LEDGE_OVER, sill - RAIL - 0.02, 0.03, thick + 2 * LEDGE_OUT, ledge);
-  else
+  if (w.inset) {
+    box(a - LEDGE_OVER, b + LEDGE_OVER, sill - LEDGE_TOP - 0.03, 0.03 + rise, thick + 2 * LEDGE_REACH, ledge);
+    // and the foot of the frame, between it and the rail
+    const foot = sill - LEDGE_TOP + rise;
+    box(a + FOOT_IN, b - FOOT_IN, foot, sill - RAIL + 0.02 - foot, deep, frame, at);
+  } else
     box(
       a - LEDGE_OVER,
       b + LEDGE_OVER,

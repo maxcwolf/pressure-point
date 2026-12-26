@@ -10,12 +10,14 @@ import { footprintOf } from '../../src/core/footprint';
 import { lotWidth } from '../../src/core/land';
 import { setGraphics } from '../../src/render/fx';
 import { leavesFor } from '../../src/render/models/tree';
+import { OutdoorsLayer } from '../../src/render/outdoors';
 import { buildScenery } from '../../src/render/scenery';
 import { SETTINGS } from '../../src/render/setting';
 import { bake, joint } from '../../src/render/surroundings/bake';
 import { inFarm, inVillage } from '../../src/render/surroundings/country';
 import { moversOf, moves, run } from '../../src/render/surroundings/instances';
 import { BLOSSOM, GREENS, PUMPKIN, WEEPING_SHADE } from '../../src/render/surroundings/seasons';
+import { freshSim } from './helpers';
 
 /** A gradient that takes no colors. */
 const GRADIENT = {
@@ -139,6 +141,49 @@ describe('the surroundings', () => {
   });
 });
 
+describe('the traffic round the lot', () => {
+  /** The outdoors of a game, with something in its scenery that keeps what both clocks last said. */
+  function watched() {
+    const sim = freshSim();
+    const scenery = new THREE.Group();
+    const seen = { t: 0, air: 0 };
+    moves(scenery, (t, air) => Object.assign(seen, { t, air }));
+    const outdoors = new OutdoorsLayer(new THREE.Scene(), sim);
+    outdoors.follow(scenery);
+    let now = 0;
+    /** Draw a second at a speed, and say how far each clock went. */
+    const second = (speed: number) => {
+      sim.s.speed = speed;
+      const from = { ...seen };
+      for (let i = 0; i < 20; i++) outdoors.update((now += 0.05), 0.05);
+      return [seen.t - from.t, seen.air - from.air].map((d) => Math.round(d * 100) / 100);
+    };
+    return second;
+  }
+
+  it('stops while the game is paused, and goes as fast as the game does, while the weather goes on', () => {
+    const second = watched();
+    expect(second(1)).toEqual([1, 1]);
+    expect(second(0)).toEqual([0, 1]);
+    expect(second(2)).toEqual([2, 1]);
+    expect(second(3)).toEqual([3, 1]);
+  });
+
+  it('is the cars, which stand where they are with the clock stopped', () => {
+    const street = sceneryOf(CENTERS.willow).getObjectByName('street')!;
+    const cars = street.children.filter((o) => o.userData.tick);
+    expect(cars.length).toBeGreaterThan(1);
+    /** Where each car is. */
+    const places = () => cars.map((c) => c.position.toArray());
+    run(moversOf(street), 4, 4);
+    const before = places();
+    run(moversOf(street), 4, 9);
+    expect(places()).toEqual(before);
+    run(moversOf(street), 5, 9);
+    places().forEach((p, i) => expect(p[0]).not.toBe(before[i]![0]));
+  });
+});
+
 describe('baking', () => {
   /** A box of a color, standing at x. */
   const box = (color: number, x: number) => {
@@ -165,11 +210,11 @@ describe('baking', () => {
     const [g, car, wheel] = [new THREE.Group(), new THREE.Group(), joint(new THREE.Group())];
     wheel.add(box(0x111111, 0), box(0x222222, 1));
     car.add(box(0xff0000, 0), box(0x00ff00, 1), wheel);
-    moves(car, (t) => (car.position.x = t));
+    moves(car, (t, air) => car.position.set(t, air, 0));
     g.add(box(0xffffff, 0), car);
     bake(g);
-    run(moversOf(g), 3);
-    expect(car.position.x).toBe(3);
+    run(moversOf(g), 3, 5);
+    expect(car.position.toArray()).toEqual([3, 5, 0]);
     expect(car.parent).toBe(g);
     expect(wheel.parent).toBe(car);
     expect(wheel.children).toHaveLength(1);

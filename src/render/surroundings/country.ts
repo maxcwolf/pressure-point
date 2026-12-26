@@ -101,7 +101,7 @@ function smoke(chimneys: readonly { at: THREE.Vector3; seed: number }[]): THREE.
   puffs.receiveShadow = false;
   puffs.frustumCulled = false;
   const place = new THREE.Matrix4();
-  moves(puffs, (t) => {
+  moves(puffs, (_, t) => {
     list.forEach(({ at, seed, i }, k) => {
       const u = (t * 0.14 + i / n + seed * 0.37) % 1;
       const size = (0.45 + u * 1.7) * Math.min(1, u * 8) * Math.min(1, (1 - u) * 3);
@@ -441,7 +441,7 @@ function ducks(x0: number, x1: number, drake: boolean, from: number): THREE.Grou
     line.push({ root, back: i === 0 ? 0 : 0.18 + i * 0.27 });
   }
   const long = x1 - x0;
-  moves(g, (t) => {
+  moves(g, (t, air) => {
     for (const { root, back } of line) {
       // there and back, turning at each end
       const gone = (((t * 0.32 + from - back) % (2 * long)) + 2 * long) % (2 * long);
@@ -449,7 +449,7 @@ function ducks(x0: number, x1: number, drake: boolean, from: number): THREE.Grou
       const x = way > 0 ? x0 + gone : x1 - (gone - long);
       const z = creekAt(x) + 0.35 * way;
       const slope = (creekAt(x + 0.1) - creekAt(x - 0.1)) / 0.2;
-      root.position.set(x, -0.005 + Math.sin(t * 3.1 + back * 9) * 0.008, z);
+      root.position.set(x, -0.005 + Math.sin(air * 3.1 + back * 9) * 0.008, z);
       const to = Math.atan2(way, slope * way);
       const turn = Math.atan2(Math.sin(to - root.rotation.y), Math.cos(to - root.rotation.y));
       root.rotation.y += turn * 0.06;
@@ -660,7 +660,7 @@ function windmill(): THREE.Group {
     sails.add(arm);
   }
   sails.position.set(0, 4.85, 1.35);
-  moves(sails, (t) => {
+  moves(sails, (_, t) => {
     sails.rotation.z = -t * 0.42 - Math.sin(t * 0.31) * 0.12;
   });
   g.add(sails);

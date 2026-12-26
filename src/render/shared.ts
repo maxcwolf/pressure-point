@@ -7,9 +7,24 @@ export const H_TALL = 1.25;
 /** The height of the walls at the front, cut low so you can see in. */
 export const H_LOW = 0.3;
 
+/**
+ * How much higher the trim, frames and ledges of a room's walls along x stand than those of its walls along z: where
+ * the walls of two rooms cross, one room's color then lies over the other's. Level, they would flicker between the two.
+ */
+export const riseOf = (horizontal: boolean) => (horizontal ? 0.006 : 0);
+/** How tall the trim along the top of a room's walls is. */
+export const capH = (horizontal: boolean) => 0.07 + riseOf(horizontal);
+/**
+ * How far short of the ends of its wall that trim stops, and a window's frame and ledge, where the trim of the wall
+ * round the corner crosses it.
+ */
+export const CAP_BACK = 0.006;
+
 /** How wide each side of a door's frame is, and how far the frame stands out from each face of its wall. */
 export const DOOR_JAMB = 0.1;
 export const DOOR_CASING = 0.05;
+/** How far a door's frame stops short of its room's corner, so it is never level with the face of the wall round it. */
+export const DOOR_BACK = 0.012;
 /**
  * The raised threshold across a doorway, over the one floor.ts paints there: in from each end of the tile, and how far
  * it reaches into the room from the room's edge, in tiles (4 and 9 of the floor's 48 pixels a tile).

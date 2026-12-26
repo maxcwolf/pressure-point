@@ -243,7 +243,7 @@ function beachLife(width: number, pierX: number): THREE.Group {
   tower.position.set(pierX - 7.5, 0, -3.7);
   tower.rotation.y = Math.PI;
   joint(flag);
-  moves(tower, (t) => {
+  moves(tower, (_, t) => {
     flag.rotation.y = Math.sin(t * 2.6) * 0.32;
     flag.rotation.z = Math.sin(t * 3.7) * 0.05;
   });
@@ -514,10 +514,10 @@ function boats(width: number): THREE.Group {
       put(b, new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), mat(0xfff8ea, 0.8), 0.07, 0.48, -0.01);
     b.position.set(x, 0, z);
     b.scale.setScalar(k);
-    moves(b, (t) => {
+    moves(b, (t, air) => {
       b.position.x = x + ((t * 0.18 + i * 3) % 14) - 7;
-      b.position.y = Math.sin(t * 1.1 + i) * 0.05;
-      b.rotation.set(Math.sin(t * 0.9 + i) * 0.07, 0.3, Math.sin(t * 1.2 + i * 2) * 0.05);
+      b.position.y = Math.sin(air * 1.1 + i) * 0.05;
+      b.rotation.set(Math.sin(air * 0.9 + i) * 0.07, 0.3, Math.sin(air * 1.2 + i * 2) * 0.05);
     });
     g.add(b);
   }

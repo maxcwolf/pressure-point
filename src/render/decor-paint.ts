@@ -209,15 +209,17 @@ export function wallMaterial(id: WallId): THREE.Material {
 
 /**
  * Measure a wall box's texture coordinates along the wall and up from the floor, so wallpaper is the same size on
- * every wall: one tile's width across, and a tall wall's height from bottom to top. `along` and `up` are where the
- * box's middle is.
+ * every wall: one tile's width across, and a tall wall's height from bottom to top. Each face is measured along the way
+ * it runs, so the end of a wall shows the same paper as the wall it meets at a corner, whose face it is level with.
+ * `x`, `y` and `z` are where the box's middle is.
  */
-export function paperUVs(geo: THREE.BufferGeometry, horizontal: boolean, along: number, up: number) {
+export function paperUVs(geo: THREE.BufferGeometry, x: number, y: number, z: number) {
   const pos = geo.getAttribute('position');
+  const facing = geo.getAttribute('normal');
   const uv = geo.getAttribute('uv');
   for (let i = 0; i < pos.count; i++) {
-    const u = (horizontal ? pos.getX(i) : pos.getZ(i)) + along;
-    const v = (pos.getY(i) + up) / H_TALL;
+    const u = Math.abs(facing.getX(i)) > 0.5 ? pos.getZ(i) + z : pos.getX(i) + x;
+    const v = (pos.getY(i) + y) / H_TALL;
     uv.setXY(i, u, v);
   }
   uv.needsUpdate = true;
