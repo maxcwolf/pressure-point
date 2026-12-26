@@ -57,7 +57,7 @@ export function buildKoiPond(g: THREE.Group) {
   for (let i = 0; i < 38; i++) {
     const a = (i / 19) * Math.PI * 2 + (i >= 19 ? 0.16 : 0);
     const inner = i >= 19;
-    const [k, r] = [Math.abs(Math.sin(i * 12.9)), inner ? 0.79 : 0.9];
+    const [k, r] = [Math.abs(Math.sin(i * 12.9)), inner ? 0.75 : 0.83];
     const rock = put(
       g,
       sph(0.12 + 0.045 * k, 14),
