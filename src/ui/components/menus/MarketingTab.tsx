@@ -14,6 +14,7 @@ import {
   MODALITIES,
 } from '../../../core/data';
 import { money } from '../../../core/format';
+import { seasonal } from '../../../core/sim/demand';
 import { css } from '../../../styled-system/css';
 import { buttonRow } from '../../../styled-system/recipes';
 import { useGame } from '../../hooks/use-hud';
@@ -71,7 +72,11 @@ function CampaignCard({ kind }: { kind: CampaignKind }) {
   const live = s.campaigns.find((c) => c.kind === kind);
   // the conditions guests here could turn up with, for a campaign about one
   const choices = CONDITIONS.filter(
-    (c) => conditionHere(c, s.center) && sim.unlocked(c.modality) && sim.offered(MODALITIES[c.modality].discipline),
+    (c) =>
+      conditionHere(c, s.center) &&
+      seasonal(s, c) > 0 &&
+      sim.unlocked(c.modality) &&
+      sim.offered(MODALITIES[c.modality].discipline),
   );
   return (
     // `campaign` is for the end-to-end tests

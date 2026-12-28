@@ -28,6 +28,7 @@ import {
   capacityArrivals,
   chooseCondition,
   chooseMachineCondition,
+  comesNow,
   demand,
   lineArrivals,
   type MachineDemand,
@@ -224,11 +225,19 @@ function classEntrance(ctx: SimContext): { x: number; y: number } | undefined {
 }
 
 /**
+ * What a regular comes with: the usual, or what was rolled for them if they have none, or the center does not treat it
+ * now. Rolled for either way, so the rest of a game's chances fall as they would have.
+ */
+const theUsual = (ctx: SimContext, regular: Regular | undefined, rolled: ConditionId): ConditionId =>
+  regular?.usual && comesNow(ctx, regular.usual) ? regular.usual : rolled;
+
+/**
  * Add a guest on the street and send them to the lobby: come for a treatment, or with a class day, for a Qi Gong class.
  * A class-goer comes along the pavement from the end nearer their studio's way in and goes straight to it, since a
  * studio on land apart is a long way round by the lobby, and the walk could make them miss the class. A regular comes
- * back as themselves, and so does a guest asked back after a complaint, free, with the diagnosis they had: sure
- * enough, they go straight to their treatment, as an emergency guest does. Null if there is no way in for them.
+ * back as themselves, with the usual, and so does a guest asked back after a complaint, free, with the diagnosis they
+ * had: sure enough, they go straight to their treatment, as an emergency guest does. Null if there is no way in for
+ * them.
  */
 export function spawnGuest(
   ctx: SimContext,
@@ -254,7 +263,7 @@ export function spawnGuest(
   const g: Guest = {
     ...newChar(ctx, name, look, x, y),
     kind: 'guest',
-    condition: condition ?? rollCondition(ctx),
+    condition: condition ?? theUsual(ctx, regular, rollCondition(ctx)),
     // emergency cases arrive already diagnosed and go straight to treatment, and class-goers booked their place
     goal: emergency || sure ? 'treat' : classDay ? 'class' : 'reception',
     state: 'enter',

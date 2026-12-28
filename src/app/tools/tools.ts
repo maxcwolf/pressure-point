@@ -144,12 +144,17 @@ export class Tools {
     this.landed = null;
     const t = this.tool;
     if (t.kind === 'room' && t.phase === 'plan') {
-      t.sub = { kind: 'item', type, rot: 0, required: this.sim.missingItems(t.room).includes(type) };
+      t.sub = {
+        kind: 'item',
+        type,
+        rot: ITEMS[type].starts ?? 0,
+        required: this.sim.missingItems(t.room).includes(type),
+      };
       this.refresh();
       return;
     }
     this.cancel();
-    this.tool = { kind: 'item', type, rot: 0 };
+    this.tool = { kind: 'item', type, rot: ITEMS[type].starts ?? 0 };
     this.select(null);
     this.refresh();
   }

@@ -304,6 +304,8 @@ export interface ItemDef {
    * hand instead.
    */
   faces?: ItemType;
+  /** How it is turned as it is picked, in quarter turns, for one whose best side is its back. Absent means none. */
+  starts?: number;
   /**
    * Treatment equipment that can be upgraded, up to `UPGRADE_LEVELS`, by a Caretaker with the Mechanics course: what
    * the upgrades are priced against, each level a share of it (`UPGRADE_PRICE`).
@@ -648,6 +650,8 @@ export interface ConditionDef {
   only?: readonly CenterId[];
   /** How much faster than usual it worsens while they wait. Absent means the usual rate. */
   worsens?: number;
+  /** How much more or less often guests have it in each season. Absent, or a season left out, means as often as ever. */
+  seasons?: Readonly<Partial<Record<Season, number>>>;
   /**
    * Something in the spine or the joints that a Consultant can tell is there but cannot pin down: only a posture scan
    * makes the diagnosis sure, and without one the treatment is a best guess.
@@ -867,6 +871,9 @@ export interface Snowfall {
   chance: number;
   days: number;
 }
+
+/** The seasons, a quarter of the year each, starting the year in winter. */
+export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
 /** How much more often guests arrive in summer, and how much less in winter. */
 export interface Seasons {

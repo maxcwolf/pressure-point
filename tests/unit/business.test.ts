@@ -23,7 +23,7 @@ import { conditionDays } from '../../src/core/sim/worsening';
 import { emptyLedger } from '../../src/core/state/game';
 import type { Guest, HouseCall } from '../../src/core/state/types';
 import { callCostNote } from '../../src/ui/lib/calls';
-import { addAcupuncture, addTraining, hire, inconsistencies, openCenter, run, runUntil } from './helpers';
+import { addAcupuncture, addTraining, hire, inconsistencies, openCenter, run, runUntil, toasts } from './helpers';
 
 describe('prices per treatment', () => {
   it('sit on top of the overall level, each in its own range', () => {
@@ -265,9 +265,12 @@ describe('a house call', () => {
     updateCalls(ctx);
     expect(s.callOffer).not.toBeNull();
     expect(s.nextCall).toBeGreaterThan(s.day);
+    s.callOffer!.client = 'the football club';
     s.day = s.callOffer!.deadline;
+    ctx.events.length = 0;
     updateCalls(ctx);
     expect(s.callOffer).toBeNull();
+    expect(toasts(ctx.events)).toEqual(['The football club found someone else for their house call.']);
   });
 
   it('takes whoever goes away, and brings them back with the fee', () => {

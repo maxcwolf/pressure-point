@@ -511,6 +511,8 @@ describe('The Boardwalk', () => {
       setSeed(3);
       const ctx = createContext(newGame(id));
       ctx.s.stars = 2;
+      // in summer, sunburn being a summer's ailment
+      ctx.s.day = 200;
       for (const type of ['massage', 'acupuncture', 'reiki'] as const)
         ctx.s.rooms.push({
           id: ctx.s.nextId++,

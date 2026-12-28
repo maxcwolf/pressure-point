@@ -1,12 +1,15 @@
 // Turning numbers into the text the player reads.
 
-import { DAYS_PER_MONTH } from './data';
+import { DAYS_PER_MONTH, type Season } from './data';
 
 /** A dollar amount as text, rounded to whole dollars. */
 export const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 
 /** A rate as a whole percentage: 0.05 is "5%". */
 export const pct = (rate: number) => `${Math.round(rate * 100)}%`;
+
+/** Text with a capital letter to start it, as a sentence has. */
+export const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** "a" or "an", to go before a name. */
 export const article = (name: string) => (/^[AEIOU]/.test(name) ? 'an' : 'a');
@@ -23,8 +26,7 @@ export function an(name: string, start = false): string {
  */
 export const calendarDay = (s: { day: number; startMonth: number }, day = s.day) => day + s.startMonth * DAYS_PER_MONTH;
 
-/** The seasons, a quarter of the year each, starting the year in winter. */
-export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+export type { Season };
 
 /** The season a game day falls in: December to February is winter, and so on. */
 export function seasonOf(day: number): Season {

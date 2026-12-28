@@ -12,6 +12,7 @@ import {
   LOYAL_TIP,
   LOYALTY_BY_STARS,
   type LoyaltyLevel,
+  MODALITIES,
   type Modality,
   REGULAR_GAP_DAYS,
   REGULAR_LOYALTY,
@@ -214,6 +215,8 @@ export function afterVisit(ctx: SimContext, g: Guest, stars: number, healed: boo
     visits: 1,
     loyalty: quest ? VISION_LOYALTY : wonBack ? WON_BACK_LOYALTY : REGULAR_LOYALTY,
     due: 0,
+    // a machine's own ailment is not one to have twice: its guests come for the machine
+    ...(!g.classDay && !MODALITIES[conditionOf(g.condition).modality].machine && { usual: g.condition }),
   };
   added.due = s.day + returnGap(added);
   rememberName(ctx, added, g, healed);

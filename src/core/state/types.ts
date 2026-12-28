@@ -527,6 +527,8 @@ export interface Regular {
   asksFor?: number;
   /** The Consultant who Knows Their History who has consulted them, whom they ask for in the same way. */
   historyWith?: number;
+  /** What they first came with, and come back with: the usual. Missing for a class-goer, and in older saves. */
+  usual?: ConditionId;
 }
 
 /** Who writes ahead to call and judge the center: a VIP, or the health inspector. */

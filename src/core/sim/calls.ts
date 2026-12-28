@@ -18,7 +18,7 @@ import {
   ROLES,
 } from '../data';
 import { tuning } from '../difficulty';
-import { money } from '../format';
+import { capital, money } from '../format';
 import { irnd, pick, random } from '../random';
 import type { GameState, HouseCall, Staff } from '../state/types';
 import { gainXp } from './careers';
@@ -244,7 +244,7 @@ export function returnFromCall(ctx: SimContext, st: Staff) {
 export function updateCalls(ctx: SimContext) {
   const s = ctx.s;
   if (s.callOffer && s.day >= s.callOffer.deadline) {
-    toast(ctx, `${s.callOffer.client} found someone else for their house call.`, 'info');
+    toast(ctx, `${capital(s.callOffer.client)} found someone else for their house call.`, 'info');
     s.callOffer = null;
   }
   if (s.callOffer || !s.open || s.day < s.nextCall) return;
