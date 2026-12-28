@@ -414,8 +414,8 @@ export const CONDITIONS: readonly ConditionDef[] = [
     visual: 'sunburn',
     only: ['boardwalk'],
     worsens: 0.8,
-    // nobody falls asleep on the beach in January
-    seasons: { winter: 0, spring: 0.6, summer: 1.8, autumn: 0.6 },
+    // nobody falls asleep on the beach in January; as many over the year as without a season
+    seasons: { winter: 0, spring: 0.8, summer: 2.4, autumn: 0.8 },
   },
   {
     id: 'frozen',

@@ -650,7 +650,10 @@ export interface ConditionDef {
   only?: readonly CenterId[];
   /** How much faster than usual it worsens while they wait. Absent means the usual rate. */
   worsens?: number;
-  /** How much more or less often guests have it in each season. Absent, or a season left out, means as often as ever. */
+  /**
+   * How much more or less often guests have it in each season, averaging 1 over the year so as not to change how many
+   * come. Absent, or a season left out, means as often as ever.
+   */
   seasons?: Readonly<Partial<Record<Season, number>>>;
   /**
    * Something in the spine or the joints that a Consultant can tell is there but cannot pin down: only a posture scan

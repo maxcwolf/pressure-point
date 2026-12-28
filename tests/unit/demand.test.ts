@@ -923,6 +923,13 @@ describe('the Guests panel', () => {
 });
 
 describe('an ailment with a season', () => {
+  it('comes as often over the year as one without', () => {
+    for (const c of CONDITIONS.filter((x) => x.seasons)) {
+      const of = (['winter', 'spring', 'summer', 'autumn'] as const).map((s) => c.seasons?.[s] ?? 1);
+      expect(of.reduce((a, b) => a + b) / 4, c.id).toBeCloseTo(1);
+    }
+  });
+
   it('comes in its season and not out of it: nobody is sunburned at the Boardwalk in winter', () => {
     const ctx = createContext(newGame('boardwalk'));
     const lobstered = conditionOf('lobstered');
