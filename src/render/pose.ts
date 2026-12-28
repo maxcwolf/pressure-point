@@ -352,32 +352,64 @@ const RATTLE_LYING = 1 / 3;
 export const rattleDip = (c: Char, t: number) =>
   ((RATTLE_DIP * Math.max(0, rattle(t, c.id))) / RATTLE_PEAK) * (c.pose === 'lie' ? RATTLE_LYING : 1);
 
-/** How far round the head turns to a spectacle, and how much further the body does, standing, in radians. */
-const GAWP_HEAD = 0.95;
-const GAWP_BODY = 0.75;
+/**
+ * How far round the head turns to a spectacle, and the body under it, in radians: big enough to see from across the
+ * building. Standing, the head has only its share of the turn, and the body the rest.
+ */
+const GAWP_HEAD = 1.05;
+const GAWP_BODY = 1.5;
+const HEAD_SHARE = 0.6;
+
+/** How else someone takes a spectacle not right by them, by who they are: a third point, and a third cover their mouth. */
+const gawpHabit = (id: number) => (['point', 'gasp', 'crane'] as const)[id % 3];
 
 /**
- * Show someone looking at a spectacle (`gawp.ts`), over whatever else they were doing with themselves: the head round
- * to it, and the body after it if they stand; a hop back from it; the feet up off the floor, sitting; or a look at
- * their watch. A stiff neck does not turn, so the whole of them does. Asked for less motion, they only look.
+ * Show someone looking at a spectacle (`gawp.ts`), over whatever else they were doing with themselves: turned to it
+ * head and body if they stand, craning to see, some pointing it out or with a hand to the mouth; a leap back from it,
+ * hands flung up; the feet up off the floor, sitting; or a look at their watch. A stiff neck does not turn, so the
+ * whole of them does. Asked for less motion, they only look.
  */
 function showGawp(life: Life, c: Char, t: number, gawp: Gawp, doing: Doing, stiff: boolean, calm: boolean) {
   const { yaw, amount, hop, close, clock } = gawp;
-  if (clock > 0 && c.pose !== 'walk' && doing.armsFree && !doing.act)
+  const { armL, armR, armOut, armsFree, rightHolds, act } = doing;
+  if (clock > 0 && c.pose !== 'walk' && armsFree && !act)
     return passTime({ ...NO_LIFE }, c, t, { kind: 'watch', amount: clock }, doing);
-  const standing = c.pose === 'stand' && !doing.act;
-  const head = stiff ? 0 : THREE.MathUtils.clamp(yaw, -GAWP_HEAD, GAWP_HEAD);
-  const most = stiff ? GAWP_HEAD + GAWP_BODY : GAWP_BODY;
-  const body = standing ? THREE.MathUtils.clamp(yaw - head, -most, most) : 0;
+  const standing = c.pose === 'stand' && !act;
+  const habit = standing && armsFree && !calm && !close ? gawpHabit(c.id) : undefined;
+  const points = habit === 'point' && !rightHolds;
+  // someone pointing squares up to it, so the arm points at it too
+  const share = stiff || points ? 0 : standing ? HEAD_SHARE : 1;
+  const body = standing ? THREE.MathUtils.clamp(yaw * (1 - share), -GAWP_BODY, GAWP_BODY) : 0;
+  const head = stiff ? 0 : THREE.MathUtils.clamp(yaw - body, -GAWP_HEAD, GAWP_HEAD);
   life.headYaw += (head - life.headYaw) * amount;
   life.bodyYaw += (body - life.bodyYaw) * amount;
   if (calm) return life;
   if (standing) {
-    // up and back, away from it: they still face the way they did, so back may be to one side
-    life.bodyY += 0.13 * hop;
-    life.lean -= 0.3 * hop * Math.cos(yaw);
-    life.side -= 0.3 * hop * Math.sin(yaw);
-    life.armOut += 0.5 * hop;
+    // up and back, away from it: they may not have turned to it yet, so back may be to one side
+    const away = yaw - life.bodyYaw;
+    life.bodyY += 0.26 * hop;
+    life.lean -= 0.45 * hop * Math.cos(away);
+    life.side -= 0.45 * hop * Math.sin(away);
+    // what the arms were doing, folded or on the hips, is dropped for this
+    const a = habit === 'crane' || !armsFree ? 0 : close ? hop : amount;
+    if (a > 0)
+      for (const k of ['armL', 'armR', 'armOut', 'armInL', 'elbowL', 'elbowR', 'bendL', 'bendR'] as const)
+        life[k] *= 1 - a;
+    if (armsFree && hop > 0) {
+      life.armL += toward(armL, -2.2, hop);
+      if (!rightHolds) life.armR += toward(armR, -2.2, hop);
+      life.armOut += toward(armOut, 0.8, hop);
+    } else if (points) {
+      life.armR += toward(armR, -1.5, amount);
+      life.elbowR += bendTo(-1.5, -0.05, amount);
+    } else if (habit === 'gasp') {
+      life.armL += toward(armL, -1.25, amount);
+      life.elbowL += bendTo(-1.25, -1.75, amount);
+      life.bendL = 0.75 * amount;
+    } else if (habit === 'crane') {
+      life.lean += 0.14 * amount;
+      life.bodyY += 0.04 * amount;
+    }
   } else if (c.pose === 'sit' && close && amount > 0 && c.h >= SIT.floor) {
     life.feet = 0.45 * amount;
     life.kneeL -= 0.7 * amount;
