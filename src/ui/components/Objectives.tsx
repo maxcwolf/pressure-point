@@ -306,7 +306,9 @@ function TutorialList() {
   /** Whether a line shows while the list is folded. */
   const folded = (l: TutorialLine) => l.current || ahead.includes(l);
   const shown = open ? lines : lines.filter(folded);
-  const more = lines.length - lines.filter(folded).length;
+  // the steps to come that folding hides, and whether it hides any at all: those done are not more to do
+  const more = lines.filter((l) => !l.done && !folded(l)).length;
+  const hides = lines.some((l) => !folded(l));
   return (
     <div class={gettingReady}>
       <h4 class={gettingReadyHeading}>{`Tutorial · ${done} of ${lines.length} done`}</h4>
@@ -321,14 +323,14 @@ function TutorialList() {
           </li>
         ))}
       </ul>
-      {more > 0 && (
+      {hides && (
         <Button
           class={moreLabel}
           onPress={() => {
             setOpen(!open);
           }}
         >
-          {open ? 'Fewer' : `${more} more`}
+          {open ? 'Fewer' : more ? `${more} more to do` : 'Show done'}
         </Button>
       )}
     </div>

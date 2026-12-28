@@ -349,7 +349,7 @@ export function tutorialLines(ctx: SimContext): TutorialLine[] {
 
 /** The word the tutorial hands over with, once every step is done. */
 export const HANDOFF =
-  "That's the basics. From here the advisor speaks up when something needs you, and the objectives at the top left earn your first star: click one for the numbers behind it.";
+  "That's the basics. From here the advisor speaks up when something needs you, and the objectives at the top left earn your next star: click one for the numbers behind it.";
 
 /** The tip noted once the tutorial has handed over, which it does once a game at most. */
 export const HANDED_OVER_TIP = 'tutorial-done';

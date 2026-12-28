@@ -99,7 +99,7 @@ export function objectiveFor(ctx: SimContext, goal: GoalSpec): Objective {
         return `${t.healed} of ${judged} (${judged < MONTH_SAMPLE ? `${MONTH_SAMPLE} needed` : `${Math.round(rate ?? 0)}%`})`;
       };
       return {
-        label: `Heal ${goal.percent}% of guests treated or sent home in a month`,
+        label: `Heal ${goal.percent}% of guests treated or sent home in a month, of ${MONTH_SAMPLE} or more`,
         done: best >= goal.percent,
         progress: best / goal.percent,
         detail: monthsDetail(months, rateOf),

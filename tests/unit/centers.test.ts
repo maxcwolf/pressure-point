@@ -269,7 +269,7 @@ describe('each kind of goal', () => {
     ctx.s.tally = { ...emptyTally(), healed: 6, failed: 4 };
     ctx.s.months = [month({ healed: 9, failed: 1, waitCount: 10, patienceTotal: 10 * 60 })];
     expect(check({ kind: 'cureRate', percent: 85 })).toMatchObject({
-      label: 'Heal 85% of guests treated or sent home in a month',
+      label: 'Heal 85% of guests treated or sent home in a month, of 10 or more',
       done: true,
       detail: 'This month: 6 of 10 (60%). Last month: 9 of 10 (90%)',
     });
