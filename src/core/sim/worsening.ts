@@ -54,16 +54,24 @@ export function poorLineText(key: LineKey, poor: readonly Guest[]): string {
   return `${who} getting worse: shorten the line, move them up it, or send them home.`;
 }
 
-/** The second warning: one guest is about to go home worse off, with what it costs and the way out. */
-export function worseSoonText(g: Guest): string {
+/**
+ * The second warning: one guest is about to go home worse off, with what it costs and the way out, and how many
+ * `others` are about to as well.
+ */
+export function worseSoonText(g: Guest, others = 0): string {
   const days = Math.max(1, Math.ceil(conditionDays(g)));
-  return `${g.name} will go home worse off in about ${days} day${days === 1 ? '' : 's'}, at −${WORSE_REP} reputation. Move them up their line, or send them home for −${SEND_HOME_REP}.`;
+  const more = others ? ` ${others} other${others === 1 ? ' is' : 's are'} close behind.` : '';
+  return `${g.name} will go home worse off in about ${days} day${days === 1 ? '' : 's'}, at −${WORSE_REP} reputation. Move them up their line, or send them home for −${SEND_HOME_REP}.${more}`;
 }
+
+/** The key of the one message on screen about guests about to go home worse off, whoever it is about by now. */
+const WORSE_SOON_KEY = 'worse-soon';
 
 /**
  * Warn, in two stages, before a line costs reputation: once for a line as its first waiting guest's condition turns
  * poor, naming the line, the count and the levers, and once for each guest within a couple of days of going home
- * worse off, louder and by name. Quiet while nobody is at risk. Run every second or so.
+ * worse off, louder and by name. On screen each takes the place of the last of its kind, so a bad week is a message or
+ * two rather than a pile of them. Quiet while nobody is at risk. Run every second or so.
  */
 export function warnWorsening(ctx: SimContext) {
   const s = ctx.s;
@@ -81,16 +89,17 @@ export function warnWorsening(ctx: SimContext) {
     if (lines.has(key)) continue;
     lines.add(key);
     const worst = guests.reduce((a, b) => (b.health < a.health ? b : a));
-    toast(ctx, poorLineText(key, guests), 'bad', { kind: 'guest', id: worst.id }, 'ui-warning');
+    toast(ctx, poorLineText(key, guests), 'bad', { kind: 'guest', id: worst.id }, 'ui-warning', `poor-${key}`);
   }
   const soon = aboutToWorsen(s);
   for (const id of named) if (!soon.some((g) => g.id === id)) named.delete(id);
-  for (const g of soon) {
-    if (named.has(g.id)) continue;
+  // the worst last, to be the one left showing
+  const fresh = soon.filter((g) => !named.has(g.id)).reverse();
+  for (const g of fresh) {
     named.add(g.id);
-    toast(ctx, worseSoonText(g), 'bad', { kind: 'guest', id: g.id }, 'ui-emergency');
-    emit(ctx, { type: 'sfx', name: 'error' });
+    toast(ctx, worseSoonText(g, soon.length - 1), 'bad', { kind: 'guest', id: g.id }, 'ui-emergency', WORSE_SOON_KEY);
   }
+  if (fresh.length) emit(ctx, { type: 'sfx', name: 'error' });
 }
 
 /** Worsen a guest's condition by a step of time, sending them home worse off if it runs out. True if it did. */
