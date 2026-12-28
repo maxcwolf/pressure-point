@@ -106,6 +106,10 @@ export interface ConsoleLine {
 /** How many lines the cheat console keeps. */
 const MAX_CONSOLE_LINES = 40;
 
+/** The lessons on something worth watching first, and how long it is left to play before the card, in seconds. */
+const SEEN_FIRST: ReadonlySet<LessonId> = new Set(['guest', 'heal']);
+const LESSON_BEAT = 2;
+
 export class HudState {
   /** The build menu that is open, if any. */
   menu: MenuId | null = null;
@@ -167,6 +171,8 @@ export class HudState {
   lesson: RaisedLesson | null = null;
   /** Lessons raised while one was showing or waiting, to show in turn. */
   private lessons: RaisedLesson[] = [];
+  /** How much longer the next lesson is held back, in seconds, for what it is about to be seen first. */
+  private lessonIn = 0;
   /** The locked item asked about in the karma dialog. */
   karmaItem: ItemType | null = null;
   /** The locked floor or wall asked about in the karma dialog, and the room to put it in once unlocked. */
@@ -501,10 +507,29 @@ export class HudState {
     }
   }
 
-  /** Show a lesson, in line behind any dialog showing, as a star is, and behind any lesson showing or waiting. */
+  /**
+   * Show a lesson, in line behind any dialog showing, as a star is, and behind any lesson showing or waiting. The first
+   * guest and the first heal are worth seeing before they are explained: the card gives them a moment, the camera
+   * going over to the guest if the player's hands are empty.
+   */
   private raiseLesson(id: LessonId, about?: Subject) {
     this.lessons.push({ id, ...(about && { about }) });
-    this.raise('lesson');
+    // one held back already brings this one on behind it
+    if (this.lessonIn > 0) return;
+    if (!SEEN_FIRST.has(id) || this.dialog !== null) {
+      this.raise('lesson');
+      return;
+    }
+    this.lessonIn = LESSON_BEAT;
+    const spot = about && this.host.tools.tool.kind === 'none' && !this.menu ? this.host.sim.whereIs(about) : null;
+    if (spot) this.host.view.lookAt(spot[0], spot[1]);
+  }
+
+  /** Run on the moment a lesson is held back for by `dt` seconds, and show it once that is up. */
+  tickLesson(dt: number) {
+    if (this.lessonIn <= 0) return;
+    this.lessonIn -= dt;
+    if (this.lessonIn <= 0) this.raise('lesson');
   }
 
   /**

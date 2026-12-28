@@ -2717,6 +2717,9 @@ test.describe('the tutorial', () => {
       pp.sim.emit({ type: 'lesson', id: 'payday' });
     });
     const modal = page.locator('#modal');
+    // the heal is left to be seen for a moment first, the game going on
+    await expect(modal).toBeEmpty();
+    expect(await game.eval((pp) => pp.state.speed)).toBe(1);
     await expect(modal).toContainText('Your first heal');
     await expect(modal.locator('.lesson-strip li')).toHaveCount(3);
     expect(await game.eval((pp) => pp.state.speed)).toBe(0);
