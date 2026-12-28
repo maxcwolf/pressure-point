@@ -3,11 +3,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  type ConditionId,
-  CONDITIONS,
   DEVOTED_AT,
   LOYAL_AT,
-  MODALITIES,
   REGULAR_GAP_DAYS,
   REGULAR_LOYALTY,
   REGULARS_MAX,
@@ -15,7 +12,6 @@ import {
 } from '../../src/core/data';
 import { admitGuests, spawnGuest } from '../../src/core/sim/arrivals';
 import type { SimContext } from '../../src/core/sim/context';
-import { comesNow } from '../../src/core/sim/demand';
 import { drainEvents } from '../../src/core/sim/events';
 import {
   afterVisit,
@@ -252,38 +248,5 @@ describe('an older save', () => {
     const s = old as GameState;
     upgradeSave(s);
     expect(s.regulars).toEqual([]);
-  });
-});
-
-describe('a regular’s usual', () => {
-  it('is what they first came with, but for a class-goer or a machine’s own ailment', () => {
-    const sim = freshSim();
-    /** Someone who came with this and took to the place. */
-    const from = (id: number, condition: ConditionId, over: Partial<Guest> = {}) => {
-      const g = Object.assign(guestWithId(sim, id), { condition, ...over });
-      afterVisit(ctxOf(sim), g, 5, true);
-      return sim.s.regulars.find((r) => r.id === id);
-    };
-    expect(from(9, 'slump')?.usual).toBe('slump');
-    expect(from(12, 'slump', { classDay: 3 })).not.toHaveProperty('usual');
-    const ofMachine = CONDITIONS.find((c) => MODALITIES[c.modality].machine)!;
-    expect(from(15, ofMachine.id)).not.toHaveProperty('usual');
-  });
-
-  it('is what they come back with while the center treats it, and changes nobody else’s luck', () => {
-    /** What a regular with this usual comes back with, and the random numbers after. */
-    const back = (usual?: ConditionId) => {
-      const { sim, s } = openCenter(5);
-      const g = spawnGuest(ctxOf(sim), undefined, false, 0, regular(usual && { usual }))!;
-      return { condition: g.condition, name: g.name, thirst: g.thirst, rng: s.rng };
-    };
-    const rolled = back();
-    const other = CONDITIONS.find((c) => c.modality === 'swedish' && !c.only && c.id !== rolled.condition)!.id;
-    expect(back(other)).toEqual({ ...rolled, condition: other });
-    // nobody trained in it any more: whatever comes up
-    expect(comesNow(ctxOf(openCenter(5).sim), other)).toBe(true);
-    const { sim, therapist } = openCenter(5);
-    therapist.quals = [];
-    expect(comesNow(ctxOf(sim), other)).toBe(false);
   });
 });

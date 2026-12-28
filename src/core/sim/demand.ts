@@ -279,18 +279,6 @@ export function specialtyGaps(ctx: SimContext, only?: Room): SpecialtyGap[] {
 /** How much more or less often guests have a condition at this time of year: 0 for one that is out of season. */
 export const seasonal = (s: GameState, c: ConditionDef): number => c.seasons?.[seasonOf(calendarDay(s))] ?? 1;
 
-/** Whether a guest could turn up with a condition now: found here, in season, and treated by someone at work. */
-export function comesNow(ctx: SimContext, id: ConditionId): boolean {
-  const c = conditionOf(id);
-  const trained = ctx.s.staff.some((st) => atWork(st) && st.quals.includes(c.modality));
-  return (
-    conditionHere(c, ctx.s.center) &&
-    seasonal(ctx.s, c) > 0 &&
-    sentFor(ctx, c.modality) &&
-    onOffer(ctx, c.modality, trained)
-  );
-}
-
 /** Some conditions guests could come with now, each with its weight against the others. */
 function weighed(ctx: SimContext, conditions: readonly ConditionDef[]): Weighted[] {
   const staff = ctx.s.staff.filter(atWork);

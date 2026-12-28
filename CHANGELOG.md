@@ -6,7 +6,7 @@ Each release's notes are taken from its section here. Keep them short.
 
 - **The second star opens everything.** Distance Reiki, Chakra Balancing, Overtone Chanting, the Ayahuasca Ceremony, the Vision Quest, the Gong of Last Resort, the last of the items and sprinklers open with the second star rather than the third, so there is a stretch of the game left to use them in. Upgrade levels and land go by your stars as before.
 - **Guests stare.** When someone runs past on a really bad trip, something catches fire or somebody has an accident, heads turn, the front row hops back and anyone on a bench lifts their feet. By the fourth look, somebody checks the time. Staff do not look up.
-- **The usual.** A regular comes back with what they first came with, while you still treat it. Nobody is sunburned at The Boardwalk in winter.
+- **Sunburn keeps to the sun.** Nobody is sunburned at The Boardwalk in winter, and more are in summer.
 - **Reviews say something new.** A guest writes about whatever the latest reviews have mentioned least, rather than the last thing that happened to them.
 - **The first guest and the first heal play out before the card about them comes up.**
 - **One warning for guests about to get worse**, naming the worst and counting the rest, in place of one each.
