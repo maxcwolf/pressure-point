@@ -2,6 +2,16 @@
 
 Each release's notes are taken from its section here. Keep them short.
 
+## Unreleased
+
+- **The second star opens everything.** Distance Reiki, Chakra Balancing, Overtone Chanting, the Ayahuasca Ceremony, the Vision Quest, the Gong of Last Resort, the last of the items and sprinklers open with the second star rather than the third, so there is a stretch of the game left to use them in. Upgrade levels and land go by your stars as before.
+- **Guests stare.** When someone runs past on a really bad trip, something catches fire or somebody has an accident, heads turn, the front row hops back and anyone on a bench lifts their feet. By the fourth look, somebody checks the time. Staff do not look up.
+- **The usual.** A regular comes back with what they first came with, while you still treat it. Nobody is sunburned at The Boardwalk in winter.
+- **Reviews say something new.** A guest writes about whatever the latest reviews have mentioned least, rather than the last thing that happened to them.
+- **The first guest and the first heal play out before the card about them comes up.**
+- **One warning for guests about to get worse**, naming the worst and counting the rest, in place of one each.
+- The Pin Press is picked up with its back to you, where the outline rises. The cure rate goal says it takes 10 guests, and the tutorial's list counts only the steps still to do.
+
 ## v0.37.1
 
 - **Room corners hold still.** Where a door stood in the corner of a room, and where wallpaper, windows or the trims of two rooms met, the wall flickered between two colors as the camera moved. It no longer does.
