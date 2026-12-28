@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 
-import { FREAK_RANGE, type Modality, POOR_CONDITION } from '../core/data';
+import { type Modality, POOR_CONDITION } from '../core/data';
 import { aboutToQuit } from '../core/sim/staffing';
 import type { Char } from '../core/state/types';
 import { must } from '../core/util';
@@ -22,6 +22,7 @@ import {
 import { prefersReducedMotion } from './camera-math';
 import { animateEmitter, emitter, type EmitterShape } from './gags/particles';
 import { advanceGait, type Cycle, finishGait, gaitCycle, gaitPosture, KNEE_REST, ride } from './gait';
+import type { Gawp } from './gawp';
 import { rattle, RATTLE_PEAK } from './item-cues';
 import { buildBurst, showBurst } from './models/burst';
 import {
@@ -351,21 +352,39 @@ const RATTLE_LYING = 1 / 3;
 export const rattleDip = (c: Char, t: number) =>
   ((RATTLE_DIP * Math.max(0, rattle(t, c.id))) / RATTLE_PEAK) * (c.pose === 'lie' ? RATTLE_LYING : 1);
 
-/** How near a runner comes for people to turn their heads to look, in tiles, and how far round they turn. */
-const RUNNER_LOOK = FREAK_RANGE + 1;
-const RUNNER_TURN = 0.6;
+/** How far round the head turns to a spectacle, and how much further the body does, standing, in radians. */
+const GAWP_HEAD = 0.95;
+const GAWP_BODY = 0.75;
 
-/** How far to turn the head toward the nearest runner close by, if any is: none for a runner themselves, or anyone lying or on a table. */
-function lookAtRunner(c: Char, runners: Cues['runners']): number | undefined {
-  if (!runners?.length || c.pose === 'lie' || c.state === 'served' || c.state === 'running') return undefined;
-  let near: { x: number; y: number } | undefined;
-  let best = RUNNER_LOOK;
-  for (const r of runners) {
-    const d = Math.hypot(r.x - c.x, r.y - c.y);
-    if (r.id !== c.id && d < best) [near, best] = [r, d];
+/**
+ * Show someone looking at a spectacle (`gawp.ts`), over whatever else they were doing with themselves: the head round
+ * to it, and the body after it if they stand; a hop back from it; the feet up off the floor, sitting; or a look at
+ * their watch. A stiff neck does not turn, so the whole of them does. Asked for less motion, they only look.
+ */
+function showGawp(life: Life, c: Char, t: number, gawp: Gawp, doing: Doing, stiff: boolean, calm: boolean) {
+  const { yaw, amount, hop, close, clock } = gawp;
+  if (clock > 0 && c.pose !== 'walk' && doing.armsFree && !doing.act)
+    return passTime({ ...NO_LIFE }, c, t, { kind: 'watch', amount: clock }, doing);
+  const standing = c.pose === 'stand' && !doing.act;
+  const head = stiff ? 0 : THREE.MathUtils.clamp(yaw, -GAWP_HEAD, GAWP_HEAD);
+  const most = stiff ? GAWP_HEAD + GAWP_BODY : GAWP_BODY;
+  const body = standing ? THREE.MathUtils.clamp(yaw - head, -most, most) : 0;
+  life.headYaw += (head - life.headYaw) * amount;
+  life.bodyYaw += (body - life.bodyYaw) * amount;
+  if (calm) return life;
+  if (standing) {
+    // up and back, away from it: they still face the way they did, so back may be to one side
+    life.bodyY += 0.13 * hop;
+    life.lean -= 0.3 * hop * Math.cos(yaw);
+    life.side -= 0.3 * hop * Math.sin(yaw);
+    life.armOut += 0.5 * hop;
+  } else if (c.pose === 'sit' && close && amount > 0 && c.h >= SIT.floor) {
+    life.feet = 0.45 * amount;
+    life.kneeL -= 0.7 * amount;
+    life.kneeR -= 0.7 * amount;
+    life.lean -= 0.12 * amount;
   }
-  if (!near) return undefined;
-  return THREE.MathUtils.clamp(wrap(Math.atan2(near.x - c.x, near.y - c.y) - c.facing), -RUNNER_TURN, RUNNER_TURN);
+  return life;
 }
 
 /**
@@ -378,8 +397,8 @@ export interface Cues {
   door?: Door;
   act?: Act | undefined;
   lie?: Lying | undefined;
-  /** Where everyone running round on a really bad trip is, for anyone near to turn and look. */
-  runners?: readonly { id: number; x: number; y: number }[];
+  /** How they are looking at a spectacle nearby, such as a guest on a really bad trip, if they are. */
+  gawp?: Gawp | undefined;
   /** Whether the litter a Caretaker is cleaning up is flood water, which they mop. */
   mopping?: boolean;
   /** Whether the room they are in is rattled through the wall by the Gong of Last Resort, which they flinch at. */
@@ -401,7 +420,7 @@ export interface Cues {
 
 /**
  * Pose a person for this frame: position, limbs, face, symptom effects and speech bubble. A fed-up guest turns toward
- * the door, if there is one, and anyone near a guest on a really bad trip turns to look.
+ * the door, if there is one, and anyone gawping at a spectacle turns to it.
  */
 export function poseChar(rig: CharRig, c: Char, t: number, dt: number, cues: Cues) {
   const { style, door } = cues;
@@ -812,7 +831,8 @@ export function poseChar(rig: CharRig, c: Char, t: number, dt: number, cues: Cue
   };
   // too stiff, or frozen like a crashed computer, to move with life, they can still show their patience running out
   const frozen = visual === 'stiff' || visual === 'bluescreen';
-  const life = !frozen ? liveliness(c, t, doing) : showMood({ ...NO_LIFE }, c, t, doing);
+  let life = !frozen ? liveliness(c, t, doing) : showMood({ ...NO_LIFE }, c, t, doing);
+  if (cues.gawp && c.pose !== 'lie') life = showGawp(life, c, t, cues.gawp, doing, visual === 'stiff', calm);
   lean += life.lean;
   side += life.side;
   headX += life.headX;
@@ -820,12 +840,11 @@ export function poseChar(rig: CharRig, c: Char, t: number, dt: number, cues: Cue
   bodyY += life.bodyY;
   // the mop swept from side to side, the body turning with it
   if (mopping) life.bodyYaw = Math.sin(t * 2.6 + c.id) * 0.3;
-  const look = lookAtRunner(c, cues.runners);
-  if (look !== undefined) life.headYaw = look;
   armL += life.armL;
   armR += life.armR;
   armOut += life.armOut;
-  legR -= life.stamp;
+  legL -= life.feet;
+  legR -= life.stamp + life.feet;
   if (c.pose === 'lie' && cues.lie) {
     life.elbowL += bendTo(armL, -0.08, 1);
     life.elbowR += bendTo(armR, -0.08, 1);
@@ -1203,6 +1222,8 @@ interface Life {
   kneeR: number;
   /** The right thigh lifted forward, for a stamp of the foot. */
   stamp: number;
+  /** Both thighs lifted, sitting, to get the feet up out of the way. */
+  feet: number;
   elbowL: number;
   elbowR: number;
 }
@@ -1226,6 +1247,7 @@ const NO_LIFE: Readonly<Life> = {
   kneeL: 0,
   kneeR: 0,
   stamp: 0,
+  feet: 0,
   elbowL: 0,
   elbowR: 0,
 };

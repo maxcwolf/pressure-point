@@ -136,7 +136,7 @@ describe('a really bad trip', () => {
     expect(guestStatus(g, c.sim)).toBe('Running round the institute on a really bad trip');
     // heard as well as seen: a yelp, and a word from the announcer
     expect(events).toContainEqual({ type: 'sfx', name: 'yelp' });
-    expect(events).toContainEqual({ type: 'announce', text: RUNAWAY_LINES[g.id % 2] });
+    expect(events).toContainEqual({ type: 'announce', text: RUNAWAY_LINES[g.id % RUNAWAY_LINES.length] });
     // out of every line, so nobody waits on them
     expect(c.s.items.some((it) => it.queue.includes(g.id) || it.serving === g.id)).toBe(false);
     // and the advisor points at them until someone is sent
