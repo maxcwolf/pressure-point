@@ -3205,7 +3205,9 @@ test.describe('reiki', () => {
     await game.menu('Treatments');
     await expect(page.locator('#menu')).toContainText('Delivered in the Reiki Studio');
     await expect(game.card('Usui Reiki')).toContainText('1 qualified');
-    await expect(game.card('Distance Reiki')).toContainText('Unlocks at star 2');
+    // open with the studio, waiting only on someone trained
+    await expect(game.card('Distance Reiki')).toContainText('0 qualified');
+    await expect(game.card('Distance Reiki')).not.toContainText('Unlocks at');
   });
 
   test('switching reiki off in Settings hides its studio, staff and equipment', async ({ game, page }) => {
@@ -3300,7 +3302,8 @@ test.describe('the shaman', () => {
     await expect(page.locator('#menu')).toContainText('Delivered in the Ceremony Lodge');
     await expect(game.card('Spirit Animal Reading')).toContainText('1 qualified');
     await expect(game.card('Mushroom Ceremony')).toContainText('Set and setting');
-    await expect(game.card('Ayahuasca Ceremony')).toContainText('Unlocks at star 2');
+    await expect(game.card('Ayahuasca Ceremony')).toContainText('0 qualified');
+    await expect(game.card('Ayahuasca Ceremony')).not.toContainText('Unlocks at');
     expect(game.errors).toEqual([]);
   });
 });
