@@ -8,6 +8,7 @@ import {
   MODALITY_ORDER,
   modalityLabel,
   type Offering,
+  opensAt,
   ROOM_ORDER,
   roomHere,
   ROOMS,
@@ -36,15 +37,21 @@ export function newRoomsText(star: number, enabled: (d: Offering) => boolean, ce
 
 /**
  * The treatments a star unlocks, each with its icon, leaving out any whose discipline is switched off, a machine's
- * own, which comes with its room, and any an ailment going around opened already.
+ * own, which comes with its room, any an ailment going around opened already, and any marked for `from` or before,
+ * which the center opened with.
  */
 export function treatmentsUnlockedAt(
   star: number,
   enabled: (d: Discipline) => boolean,
   opened: readonly Modality[] = [],
+  from = 0,
 ): IconLine[] {
   return MODALITY_ORDER.filter(
     (m) =>
-      MODALITIES[m].star === star && !MODALITIES[m].machine && enabled(MODALITIES[m].discipline) && !opened.includes(m),
+      opensAt(MODALITIES[m].star) === star &&
+      MODALITIES[m].star > from &&
+      !MODALITIES[m].machine &&
+      enabled(MODALITIES[m].discipline) &&
+      !opened.includes(m),
   ).map((m) => ({ icon: MODALITIES[m].icon, text: modalityLabel(m) }));
 }

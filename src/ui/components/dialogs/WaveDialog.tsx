@@ -1,6 +1,16 @@
 // The news that an ailment is going around, a week before its guests come.
 
-import { conditionOf, DAYS_PER_MONTH, DISCIPLINES, ITEMS, MODALITIES, ROLES, ROOMS, WAVES } from '../../../core/data';
+import {
+  conditionOf,
+  DAYS_PER_MONTH,
+  DISCIPLINES,
+  ITEMS,
+  MODALITIES,
+  opensAt,
+  ROLES,
+  ROOMS,
+  WAVES,
+} from '../../../core/data';
 import { an } from '../../../core/format';
 import { wavePerWeek } from '../../../core/sim/waves';
 import { css } from '../../../styled-system/css';
@@ -68,7 +78,7 @@ export function WaveDialog() {
         {` guests with ${c.name} come on top of the usual ones, about ${size} at today’s pace, all for ${m.name}.`}
       </p>
       <p class={`${card} opens`}>
-        <b>{w.opened ? `New treatment, ahead of star ${m.star}:` : 'Treated with:'}</b>
+        <b>{w.opened ? `New treatment, ahead of star ${opensAt(m.star)}:` : 'Treated with:'}</b>
         {` ${m.name}, in the ${ROOMS[disc.room].name}. Train ${an(role)} in a Training Room`}
         {kit ? `; the ${kit} is in the Items menu.` : '.'}
         {m.rest &&

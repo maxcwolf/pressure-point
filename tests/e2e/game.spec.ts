@@ -195,7 +195,7 @@ test.describe('starting out', () => {
     await expect(game.card('Water Cooler')).toContainText('Corridor');
     await expect(game.card('Mindfulness Arcade')).toContainText('Star 1, or 4 karma');
     await expect(game.card('Aquarium')).toContainText('Star 2, or 5 karma');
-    await expect(game.card('Trophy Cabinet')).toContainText('Star 3, or 5 karma');
+    await expect(game.card('Trophy Cabinet')).toContainText('Star 2, or 5 karma');
     await expect(game.card('Koi Pond')).toContainText('7 karma');
   });
 
@@ -3202,7 +3202,7 @@ test.describe('reiki', () => {
     await game.menu('Treatments');
     await expect(page.locator('#menu')).toContainText('Delivered in the Reiki Studio');
     await expect(game.card('Usui Reiki')).toContainText('1 qualified');
-    await expect(game.card('Distance Reiki')).toContainText('Unlocks at star 3');
+    await expect(game.card('Distance Reiki')).toContainText('Unlocks at star 2');
   });
 
   test('switching reiki off in Settings hides its studio, staff and equipment', async ({ game, page }) => {
@@ -3297,7 +3297,7 @@ test.describe('the shaman', () => {
     await expect(page.locator('#menu')).toContainText('Delivered in the Ceremony Lodge');
     await expect(game.card('Spirit Animal Reading')).toContainText('1 qualified');
     await expect(game.card('Mushroom Ceremony')).toContainText('Set and setting');
-    await expect(game.card('Ayahuasca Ceremony')).toContainText('Unlocks at star 3');
+    await expect(game.card('Ayahuasca Ceremony')).toContainText('Unlocks at star 2');
     expect(game.errors).toEqual([]);
   });
 });

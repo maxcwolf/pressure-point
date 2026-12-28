@@ -12,6 +12,7 @@ import {
   MODALITIES,
   type Modality,
   MODALITY_ORDER,
+  opensAt,
   roomHere,
   ROOMS,
 } from '../../../core/data';
@@ -85,14 +86,14 @@ function ModalityCard({ modality }: { modality: Modality }) {
           <IconText id="ui-lock">
             {def.machine && def.star <= unlockedUpTo(s)
               ? `Build ${an(ROOMS[roomForModality(modality)].name)} to offer it`
-              : `Unlocks at star ${def.star}`}
+              : `Unlocks at star ${opensAt(def.star)}`}
           </IconText>
         </em>
       ) : (
         <>
           {early && (
             <em class="early">
-              <IconText id="bubble-sick">{`Open early, before star ${def.star}`}</IconText>
+              <IconText id="bubble-sick">{`Open early, before star ${opensAt(def.star)}`}</IconText>
             </em>
           )}{' '}
           <em class={qualified ? 'ok' : 'warn'}>

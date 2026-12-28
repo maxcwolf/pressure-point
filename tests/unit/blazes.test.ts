@@ -328,12 +328,13 @@ describe('the fire brigade, with no Caretaker', () => {
 });
 
 describe('sprinklers', () => {
-  it('are fitted from the third star, at a price, and count as ready for a fire to the inspector', () => {
+  it('are fitted from the second star, at a price, and count as ready for a fire to the inspector', () => {
     const c = withKiln();
     const { sim, s, ctx, suite } = c;
+    s.stars = 1;
     expect(sim.fitSprinklers(suite.id)).toBe(false);
     expect(suite.sprinklers).toBeUndefined();
-    s.stars = 3;
+    s.stars = 2;
     s.money = 100;
     expect(sim.fitSprinklers(suite.id)).toBe(false);
     s.money = 10_000;

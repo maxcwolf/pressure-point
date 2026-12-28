@@ -14,6 +14,7 @@ import {
   type ItemType,
   LOAN_RATE,
   LOAN_STEP,
+  opensAt,
   OVERDRAFT_RATE,
   SPRINKLER_STAR,
 } from '../data';
@@ -320,7 +321,7 @@ export const LESSONS: Readonly<Record<LessonId, Lesson>> = {
       {
         icon: 'ui-sprinklers',
         label: 'Sprinklers',
-        note: `From star ${SPRINKLER_STAR}, fit a room with them: a fire goes out on its own, and the room gets soaked.`,
+        note: `From star ${opensAt(SPRINKLER_STAR)}, fit a room with them: a fire goes out on its own, and the room gets soaked.`,
       },
       {
         icon: 'ui-fire-truck',

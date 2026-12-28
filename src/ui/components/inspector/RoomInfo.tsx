@@ -10,6 +10,7 @@ import {
   MODALITY_ORDER,
   NOISE_NOTICE,
   NOISE_PEACEFUL,
+  opensAt,
   ROOMS,
   SPRINKLER_COST,
   SPRINKLER_STAR,
@@ -282,7 +283,7 @@ function Sprinklers({ room }: { room: Room }) {
   const label = room.sprinklers
     ? 'Sprinklers fitted'
     : unlockedUpTo(sim.s) < SPRINKLER_STAR
-      ? `Sprinklers unlock at star ${SPRINKLER_STAR}`
+      ? `Sprinklers unlock at star ${opensAt(SPRINKLER_STAR)}`
       : `Fit sprinklers (${money(SPRINKLER_COST)})`;
   return (
     <Button

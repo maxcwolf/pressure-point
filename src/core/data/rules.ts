@@ -109,6 +109,14 @@ export const PRICE_PUT_OFF = {
 /** How much a plain regular minds the price against a new guest: half. Loyal and devoted regulars never balk. */
 export const REGULAR_PUT_OFF = 0.5;
 
+/**
+ * The star that opens the last star's techniques, items and sprinklers along with its own, so they are there to earn the
+ * last star with, not only to have after it.
+ */
+export const LAST_OPENS_AT = 2;
+/** The star something marked for `star` opens at, as the player is told it. */
+export const opensAt = (star: number) => Math.min(star, LAST_OPENS_AT);
+
 /** How many times a piece of treatment equipment can be upgraded. Each level unlocks at the star of the same number. */
 export const UPGRADE_LEVELS = 3;
 /** What each level costs, as a share of the equipment's upgrade price: the first, the second and the third. */

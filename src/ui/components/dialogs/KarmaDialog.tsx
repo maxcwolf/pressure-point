@@ -1,7 +1,7 @@
 // Unlocking a locked item, floor or walls for good with karma.
 
 import { cannotBuy, cannotBuyDecor, karmaLeft } from '../../../core/campaign';
-import { decorDef, type DecorKey, decorLabel, type IconId, ITEMS, type ItemType } from '../../../core/data';
+import { decorDef, type DecorKey, decorLabel, type IconId, ITEMS, type ItemType, opensAt } from '../../../core/data';
 import { decorChange } from '../../../core/sim/decor';
 import { buyDecorWithKarma, buyWithKarma, loadCampaign } from '../../../storage/campaign';
 import { Box } from '../../../styled-system/jsx';
@@ -36,7 +36,7 @@ function itemOffer(type: ItemType): Offer {
     about: `${
       def.unlock === undefined
         ? `Only karma unlocks it. It costs ${price}.`
-        : `It unlocks at star ${def.unlock} in each center, or now and for good for ${price}.`
+        : `It unlocks at star ${opensAt(def.unlock)} in each center, or now and for good for ${price}.`
     } Once unlocked, it can be built in every center and in the sandbox.`,
     short: cannotBuy(loadCampaign(), type) === 'short',
     price,

@@ -371,7 +371,7 @@ describe('the lesson on fire', () => {
     expect(card.panels.map((p) => p.label)).toEqual(['Smoking', 'Extinguisher', 'Sprinklers', 'Fire brigade']);
     expect(card.panels[1]?.note).toContain('within 10 tiles');
     expect(card.panels[1]?.note).toContain('$80');
-    expect(card.panels[2]?.note).toContain('star 3');
+    expect(card.panels[2]?.note).toContain('star 2');
     expect(card.panels[3]?.note).toContain('$2,500');
   });
 });
