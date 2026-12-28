@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { spawnGuest } from '../../src/core/sim/arrivals';
+import { createContext } from '../../src/core/sim/context';
 import type { Item } from '../../src/core/state/types';
 import { isOwned } from '../../src/render/disposal';
 import { grounded } from '../../src/render/grounding';
 import { GHOST_OPACITY } from '../../src/render/hung';
 import { ItemsLayer } from '../../src/render/items';
 import { mat, partsOf } from '../../src/render/models/parts';
-import type { PeopleLayer } from '../../src/render/people';
+import { PeopleLayer } from '../../src/render/people';
 import { nextPick, Picker, type Selection } from '../../src/render/picking';
 import { RoomsLayer } from '../../src/render/rooms';
 import { type Turn, viewFrom } from '../../src/render/turn';
@@ -272,5 +274,81 @@ describe('drawing rooms', () => {
     const leaked = [...before].filter((g) => !after.has(g) && isOwned(g) && !disposed.has(g));
     expect(before.size - after.size).toBeGreaterThan(0);
     expect(leaked).toEqual([]);
+  });
+});
+
+describe('people round a spectacle', () => {
+  /** Two guests and the receptionist in the corridor, facing down the map, and how far round each head is. */
+  const lobby = () => {
+    const { sim, s } = openCenter(1);
+    const ctx = createContext(s);
+    const [near, by] = [spawnGuest(ctx)!, spawnGuest(ctx)!];
+    for (const [i, g] of [near, by].entries())
+      Object.assign(g, {
+        state: 'waiting',
+        pose: 'stand',
+        path: null,
+        x: 14.5 + i * 2,
+        y: 15.5,
+        tx: 14 + i * 2,
+        ty: 15,
+        facing: 0,
+      });
+    const staff = s.staff[0]!;
+    Object.assign(staff, {
+      state: 'idle',
+      pose: 'stand',
+      path: null,
+      busy: false,
+      x: 15.5,
+      y: 17.5,
+      tx: 15,
+      ty: 17,
+      facing: 0,
+    });
+    const people = new PeopleLayer(new THREE.Scene(), sim);
+    let t = 0;
+    /** Draw this many frames, the game's clock going on by so much each. */
+    const frames = (n: number, days = 0) => {
+      for (let i = 0; i < n; i++) {
+        s.day += days;
+        people.update((t += 0.05), 0.05);
+      }
+    };
+    /** Who is looking at something, by the layer's own count of it. */
+    const gawkers = () => {
+      const { seen } = (people as unknown as { gawkers: { seen: Map<string, { by: Map<number, { looks: number }> }> } })
+        .gawkers;
+      return [...seen.values()].flatMap(({ by: b }) =>
+        [...b].filter(([, l]) => l.looks > 0).map(([id, l]) => [id, l.looks]),
+      );
+    };
+    return { s, near, by, staff, frames, gawkers };
+  };
+
+  it('has guests stare at an accident only just had, but not staff, nor whoever had it, nor for a stale one', () => {
+    const { s, near, by, staff, frames, gawkers } = lobby();
+    s.litter.push({ id: 9001, x: 15, y: 16, claimedBy: 0, accident: 'poop', at: s.day - 2 });
+    frames(20, 0.005);
+    expect(gawkers()).toEqual([]);
+    s.litter.push({ id: 9002, x: 15, y: 16, claimedBy: 0, accident: 'poop', at: s.day });
+    near.feelings.push('accident');
+    frames(20, 0.005);
+    expect(gawkers()).toEqual([[by.id, 1]]);
+    expect(gawkers().some(([id]) => id === staff.id)).toBe(false);
+  });
+
+  it('holds everyone mid-stare while the game is paused, rather than using up their looks', () => {
+    const { s, near, by, frames, gawkers } = lobby();
+    Object.assign(near, { state: 'running', runaway: 50 });
+    frames(20, 0.005);
+    expect(gawkers()).toEqual([[by.id, 1]]);
+    // half a minute paused
+    frames(600);
+    expect(gawkers()).toEqual([[by.id, 1]]);
+    // and the same again played
+    for (let i = 0; i < 600; i++) frames(1, 0.05 / 6);
+    expect(gawkers()).toEqual([[by.id, 4]]);
+    s.guests.length = 0;
   });
 });

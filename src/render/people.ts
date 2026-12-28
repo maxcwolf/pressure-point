@@ -2,7 +2,7 @@
 
 import type * as THREE from 'three';
 
-import { conditionOf, type ItemDef, ITEMS, ROLES, SIDEWALK_Y } from '../core/data';
+import { conditionOf, DAY_SECONDS, type ItemDef, ITEMS, ROLES, SIDEWALK_Y } from '../core/data';
 import { streetEnds } from '../core/sim/chars';
 import { stripped } from '../core/sim/runaways';
 import type { Sim } from '../core/sim/sim';
@@ -130,7 +130,8 @@ export class PeopleLayer {
       placed.push({ m: rig.motion, c: s, fixed, rig, sim: c, at, seen });
     }
     keepApart(placed, dt);
-    const gawping = this.gawkers.update(t, this.spectacles(), this.onlookers(placed));
+    // on the game's clock, so a pause holds everyone mid-stare and a faster game keeps them up with the runner
+    const gawping = this.gawkers.update(this.sim.s.day * DAY_SECONDS, this.spectacles(), this.onlookers(placed));
     for (const { rig, sim: c, at, seen } of placed) {
       const size = streetFade(seen.c.x, seen.c.y, ends);
       const shown = size > 0.02;
