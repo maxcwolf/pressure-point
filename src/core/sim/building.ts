@@ -4,6 +4,7 @@ import { certificatesLeft } from '../certificates';
 import {
   ITEMS,
   type ItemType,
+  opensAt,
   ROOM_TILE_COST,
   ROOMS,
   type RoomType,
@@ -366,7 +367,7 @@ export function toggleWindow(ctx: SimContext, roomId: number, spot: WallSpot): '
 /** Why sprinklers cannot be fitted in a room now, if they cannot: not unlocked yet, there already, or too dear. */
 export function sprinklerBlocker(ctx: SimContext, room: Room): string | null {
   if (room.sprinklers) return 'Sprinklers fitted';
-  if (unlockedUpTo(ctx.s) < SPRINKLER_STAR) return `Sprinklers unlock at star ${SPRINKLER_STAR}`;
+  if (unlockedUpTo(ctx.s) < SPRINKLER_STAR) return `Sprinklers unlock at star ${opensAt(SPRINKLER_STAR)}`;
   if (!room.done) return 'Finish the room first';
   if (ctx.s.money < SPRINKLER_COST) return `Sprinklers cost ${money(SPRINKLER_COST)}`;
   return null;

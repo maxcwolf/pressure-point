@@ -6,7 +6,7 @@ When a line is added or changed in the code, update this list.
 
 Key: ✅ recorded, ⬜ not recorded yet.
 
-43 recorded, 53 still to record.
+43 recorded, 54 still to record.
 
 ## Filler lines, now and then (`ANNOUNCEMENTS` in `src/core/data/text.ts`)
 
@@ -111,10 +111,11 @@ As its guests start to come, one of these by whether the center is ready, or has
 - ⬜ Guests with Cold Feet will come back later, once we are ready for them.
 - ⬜ Guests with Cold Feet will be asked to come back another time.
 
-## A really bad trip (`RUNAWAY_LINES` in `src/core/sim/runaways.ts`, one or the other by the guest)
+## A really bad trip (`RUNAWAY_LINES` in `src/core/sim/runaways.ts`, one of them by the guest)
 
 - ✅ Would the naked guest running through the lobby please note that the walls are not, in fact, melting.
 - ⬜ A reminder that the walls are load-bearing and cannot be reasoned with.
+- ⬜ Guests are asked not to applaud the runner. It lengthens the run.
 
 ## The first accident on the floor (`ACCIDENT_NEWS` in `src/core/sim/accidents.ts`)
 

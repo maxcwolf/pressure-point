@@ -1248,6 +1248,8 @@ export const ITEMS: Readonly<Record<ItemType, ItemDef>> = {
     w: 3,
     h: 1,
     front: true,
+    // the outlines rise on the back, where the hammer is, so that is the side to have toward the camera
+    starts: 2,
     where: 'pinpress',
     access: [
       { role: 'staff', x: 1, y: -1, px: 1.5, py: -0.3, face: [0, 1], pose: 'stand' },

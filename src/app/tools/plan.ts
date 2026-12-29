@@ -1,13 +1,13 @@
 // Questions about an open blueprint and what is in hand.
 
-import type { ItemType } from '../../core/data';
+import { ITEMS, type ItemType } from '../../core/data';
 import type { Room } from '../../core/state/types';
 import type { HeldItem, PlanStatus, PlanSub, Tool } from './types';
 
 /** The next piece of required furniture to hand over, or nothing once it is all in. */
 export function nextRequired(missing: readonly ItemType[]): PlanSub {
   const next = missing[0];
-  return next ? { kind: 'item', type: next, rot: 0, required: true } : null;
+  return next ? { kind: 'item', type: next, rot: ITEMS[next].starts ?? 0, required: true } : null;
 }
 
 /** A blueprint's state, for the panel that shows it. */

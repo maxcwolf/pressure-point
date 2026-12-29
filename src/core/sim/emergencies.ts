@@ -14,6 +14,7 @@ import { money } from '../format';
 import { irnd, pick, rnd } from '../random';
 import { spawnGuest } from './arrivals';
 import type { SimContext } from './context';
+import { seasonal } from './demand';
 import { changeRep, earn } from './economy';
 import { emit, toast } from './events';
 import { emergencyEnded, logNews } from './news';
@@ -56,6 +57,7 @@ export function offerEmergency(ctx: SimContext): boolean {
   const pool = CONDITIONS.filter(
     (c) =>
       conditionHere(c, s.center) &&
+      seasonal(s, c) > 0 &&
       // never a machine's own ailment: a busload stuck in the line of one machine, with no table to share it, is a cliff
       !MODALITIES[c.modality].machine &&
       unlocked(ctx, c.modality) &&

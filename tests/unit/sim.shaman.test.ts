@@ -66,18 +66,14 @@ function playWith(sim: Sim, condition: ConditionId, seconds: number) {
 }
 
 describe('offering the Shaman', () => {
-  it('opens at the second star, in the sandbox and The Orchard Estate only, with ayahuasca and vision quests at the third', () => {
+  it('opens at the second star, ayahuasca and vision quests with it, in the sandbox and The Orchard Estate only', () => {
     const { sim, s } = openCenter(1);
     expect(ROOMS.lodge.unlock).toBe(2);
     s.stars = 1;
-    expect(sim.unlocked('reading')).toBe(false);
+    const all = ['reading', 'extraction', 'sweat', 'mushroom', 'ayahuasca', 'quest'] as const;
+    expect(all.some((m) => sim.unlocked(m))).toBe(false);
     s.stars = 2;
-    expect(['reading', 'extraction', 'sweat', 'mushroom'].every((m) => sim.unlocked(m as 'reading'))).toBe(true);
-    expect(sim.unlocked('ayahuasca')).toBe(false);
-    expect(sim.unlocked('quest')).toBe(false);
-    s.stars = 3;
-    expect(sim.unlocked('ayahuasca')).toBe(true);
-    expect(sim.unlocked('quest')).toBe(true);
+    expect(all.every((m) => sim.unlocked(m))).toBe(true);
     const here = Object.values(CENTERS).filter((c) => c.disciplines.includes('shaman'));
     expect(here.map((c) => c.id).sort()).toEqual(['orchard', 'sandbox']);
   });

@@ -28,6 +28,7 @@ import {
   ROOM_PULL,
 } from '../data';
 import type { ConditionDef, ConditionId, Discipline, Modality, ModalityDef, Role, RoomType } from '../data/types';
+import { calendarDay, seasonOf } from '../format';
 import type { GameState, Guest, Item, Room, Staff } from '../state/types';
 import { at, clamp } from '../util';
 import { prestige } from './ambience';
@@ -275,6 +276,9 @@ export function specialtyGaps(ctx: SimContext, only?: Room): SpecialtyGap[] {
   return gaps;
 }
 
+/** How much more or less often guests have a condition at this time of year: 0 for one that is out of season. */
+export const seasonal = (s: GameState, c: ConditionDef): number => c.seasons?.[seasonOf(calendarDay(s))] ?? 1;
+
 /** Some conditions guests could come with now, each with its weight against the others. */
 function weighed(ctx: SimContext, conditions: readonly ConditionDef[]): Weighted[] {
   const staff = ctx.s.staff.filter(atWork);
@@ -284,7 +288,7 @@ function weighed(ctx: SimContext, conditions: readonly ConditionDef[]): Weighted
     .map((c) => {
       const trained = staff.some((t) => t.quals.includes(c.modality));
       const offered = onOffer(ctx, c.modality, trained);
-      const appeal = (local[c.id] ?? 1) * campaignBoost(ctx.s, c.id, CONDITION_BOOST);
+      const appeal = (local[c.id] ?? 1) * campaignBoost(ctx.s, c.id, CONDITION_BOOST) * seasonal(ctx.s, c);
       return { condition: c, appeal, trained, offered, weight: offered ? appeal : 0 };
     });
 }
@@ -594,7 +598,7 @@ export function chooseCondition(ctx: SimContext, rollDiscipline: number, rollCon
   const chosen = pickWeighted(mine, (w) => w.weight, rollCondition);
   if (chosen) return chosen.condition.id;
   const basic = CONDITIONS.filter((c) => conditionHere(c, ctx.s.center) && c.modality === DISCIPLINES.massage.base);
-  return (pickWeighted(basic, () => 1, rollCondition) ?? at(CONDITIONS, 0)).id;
+  return (pickWeighted(basic, (c) => seasonal(ctx.s, c), rollCondition) ?? at(CONDITIONS, 0)).id;
 }
 
 /**

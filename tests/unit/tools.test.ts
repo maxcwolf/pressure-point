@@ -206,6 +206,8 @@ describe('blueprints', () => {
   it('hands over required furniture one piece at a time, then nothing', () => {
     expect(nextRequired(['toilet', 'sink'])).toEqual({ kind: 'item', type: 'toilet', rot: 0, required: true });
     expect(nextRequired([])).toBeNull();
+    // with its best side to the camera, if that is its back
+    expect(nextRequired(['pin_press'])).toEqual({ kind: 'item', type: 'pin_press', rot: 2, required: true });
   });
 
   it('reports what is missing and what is in hand', () => {

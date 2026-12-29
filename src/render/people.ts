@@ -2,7 +2,7 @@
 
 import type * as THREE from 'three';
 
-import { conditionOf, type ItemDef, ITEMS, ROLES, SIDEWALK_Y } from '../core/data';
+import { conditionOf, DAY_SECONDS, type ItemDef, ITEMS, ROLES, SIDEWALK_Y } from '../core/data';
 import { streetEnds } from '../core/sim/chars';
 import { stripped } from '../core/sim/runaways';
 import type { Sim } from '../core/sim/sim';
@@ -16,6 +16,7 @@ import { applyGuestGag } from './gags/apply';
 import { gagFrame } from './gags/beats';
 import { GagClock } from './gags/clock';
 import { GAGS } from './gags/scripts';
+import { Gawkers, type Onlooker, type Spectacle } from './gawp';
 import { showBare } from './models/bare';
 import { bubbleHeight, buildCharacter, type CharRig } from './models/character';
 import { outerwearOn, outfitOf, weatherKey, weatherOf } from './models/wardrobe';
@@ -24,6 +25,9 @@ import { poseChar, type WorkStyle } from './pose';
 
 /** Over how many tiles of pavement people grow from nothing, or shrink away, where they arrive and leave. */
 const FADE_TILES = 1;
+
+/** How long after an accident on the floor it is still something to look at, in game days. */
+const ACCIDENT_NEWS_DAYS = 0.6;
 
 /**
  * Where each person on show is drawn this frame, by id, which can be a little way from where the sim has them as they
@@ -48,6 +52,8 @@ export class PeopleLayer {
   private crowd: Crowd;
   /** The day staff were last dressed for, to dress them again when it changes. */
   private dressedFor = '';
+  /** Who has looked at what, and how often. */
+  private gawkers = new Gawkers();
 
   constructor(
     private scene: THREE.Scene,
@@ -79,8 +85,6 @@ export class PeopleLayer {
       front,
     } = this.sim.world.building;
     const door = { x: (left + right + 1) / 2, y: front + 1 };
-    // anyone on a really bad trip, whom everyone near turns to look at: hardly ever anyone
-    const runners = this.sim.s.guests.filter((g) => g.state === 'running');
     // the rooms the Gong of Last Resort rattles through the wall this moment, whose people flinch: hardly ever any
     const rattled = this.sim.rattledRooms();
     const placed: (Placed & { rig: CharRig; sim: Char; at: ItemDef | undefined; seen: Shown })[] = [];
@@ -126,6 +130,8 @@ export class PeopleLayer {
       placed.push({ m: rig.motion, c: s, fixed, rig, sim: c, at, seen });
     }
     keepApart(placed, dt);
+    // on the game's clock, so a pause holds everyone mid-stare and a faster game keeps them up with the runner
+    const gawping = this.gawkers.update(this.sim.s.day * DAY_SECONDS, this.spectacles(), this.onlookers(placed));
     for (const { rig, sim: c, at, seen } of placed) {
       const size = streetFade(seen.c.x, seen.c.y, ends);
       const shown = size > 0.02;
@@ -152,7 +158,7 @@ export class PeopleLayer {
         fours: seen.fours,
         hands: seen.hands,
         sat: seen.sat,
-        runners,
+        gawp: gawping.get(c.id),
         mopping: this.mopping(c),
         rattled: rattled.size > 0 && rattled.has(this.sim.world.zoneAt(c.tx, c.ty)),
         calm,
@@ -179,6 +185,38 @@ export class PeopleLayer {
       if (rig.smoke) this.scene.remove(rig.smoke);
       disposeOwned(rig.group);
       this.chars.delete(id);
+    }
+  }
+
+  /**
+   * What there is to look at this moment, nearly always nothing: anyone running round on a really bad trip, each room
+   * with a fire in it, and any accident on the floor only just had.
+   */
+  private spectacles(): Spectacle[] {
+    const { s, world } = this.sim;
+    const out: Spectacle[] = [];
+    for (const g of s.guests)
+      if (g.state === 'running') out.push({ key: `run-${g.id}`, x: g.x, y: g.y, zone: world.zoneAt(g.tx, g.ty) });
+    const alight = new Set<number>();
+    for (const b of s.blazes) {
+      const it = world.item(b.item);
+      if (!it || alight.has(b.room)) continue;
+      alight.add(b.room);
+      out.push({ key: `fire-${b.room}`, x: it.x + 0.5, y: it.y + 0.5, zone: world.zoneAt(it.x, it.y) });
+    }
+    for (const l of s.litter)
+      if (l.accident && l.at !== undefined && s.day - l.at < ACCIDENT_NEWS_DAYS)
+        out.push({ key: `accident-${l.id}`, x: l.x + 0.5, y: l.y + 0.5, zone: world.zoneAt(l.x, l.y) });
+    return out;
+  }
+
+  /** Everyone who might look: never the staff, nor a guest being treated, running round or mortified themselves. */
+  private *onlookers(placed: readonly { sim: Char; seen: Shown }[]): Generator<Onlooker> {
+    for (const { sim: c, seen } of placed) {
+      if (c.kind === 'staff' || seen.c.pose === 'lie' || c.state === 'served' || c.state === 'running') continue;
+      if (c.kind === 'guest' && c.feelings.includes('accident')) continue;
+      const { x, y, facing, pose } = seen.c;
+      yield { id: c.id, x, y, facing, still: pose !== 'walk', zone: this.sim.world.zoneAt(c.tx, c.ty) };
     }
   }
 

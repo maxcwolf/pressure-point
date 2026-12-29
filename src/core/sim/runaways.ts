@@ -51,6 +51,7 @@ import { within } from './souls';
 export const RUNAWAY_LINES = [
   'Would the naked guest running through the lobby please note that the walls are not, in fact, melting.',
   'A reminder that the walls are load-bearing and cannot be reasoned with.',
+  'Guests are asked not to applaud the runner. It lengthens the run.',
 ] as const;
 
 /** Whether a guest is running round on a really bad trip. */

@@ -47,19 +47,14 @@ describe('offering reiki', () => {
     expect(watchArrivals(sim, 900).has('reiki')).toBe(true);
   });
 
-  it('is locked until the second star, with chakra balancing and distance reiki at the third', () => {
+  it('is locked until the second star, which opens chakra balancing and distance reiki as well', () => {
     const { sim, s } = openCenter(1);
     expect(ROOMS.reiki.unlock).toBe(2);
     s.stars = 1;
-    expect(sim.unlocked('usui')).toBe(false);
+    const all = ['usui', 'crystal', 'distance', 'chakra'] as const;
+    expect(all.some((m) => sim.unlocked(m))).toBe(false);
     s.stars = 2;
-    expect(sim.unlocked('usui')).toBe(true);
-    expect(sim.unlocked('crystal')).toBe(true);
-    expect(sim.unlocked('distance')).toBe(false);
-    expect(sim.unlocked('chakra')).toBe(false);
-    s.stars = 3;
-    expect(sim.unlocked('distance')).toBe(true);
-    expect(sim.unlocked('chakra')).toBe(true);
+    expect(all.every((m) => sim.unlocked(m))).toBe(true);
   });
 
   it('nudges the player to set it up once it is available', () => {

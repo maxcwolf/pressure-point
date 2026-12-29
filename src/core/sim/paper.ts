@@ -38,7 +38,7 @@ import {
   VICARAGE,
   WAIT_LEAD_DAYS,
 } from '../data';
-import { an, dateOf, money } from '../format';
+import { an, capital, dateOf, money } from '../format';
 import { sexOfName } from '../people';
 import type { GameState, NewsItem, Paper, PaperLetter, PaperLink, PutOut, Review } from '../state/types';
 import type { SimContext } from './context';
@@ -141,9 +141,6 @@ export function fill(template: string, known: Readonly<Record<string, string | u
   if (keys.some((key) => known[key] === undefined)) return null;
   return template.replace(/\{(\w+)\}/g, (_, key: string) => known[key] ?? '');
 }
-
-/** Words with their first letter capitalized, to start a sentence. */
-export const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** A small count in words, and a larger one in figures. */
 export function inWords(n: number): string {

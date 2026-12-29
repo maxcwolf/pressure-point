@@ -23,6 +23,7 @@ import { admitGuests, type ArrivalPace, guestCap, guestsCounted, spawnGuest } fr
 import { makeCall } from '../../src/core/sim/calls';
 import { slotFree } from '../../src/core/sim/careers';
 import type { SimContext } from '../../src/core/sim/context';
+import { createContext } from '../../src/core/sim/context';
 import {
   capacity,
   capacityArrivals,
@@ -34,6 +35,7 @@ import {
   lineArrivals,
   lineFactor,
   onOffer,
+  seasonal,
   unfedStations,
 } from '../../src/core/sim/demand';
 import { pickStation } from '../../src/core/sim/lines';
@@ -917,5 +919,37 @@ describe('the Guests panel', () => {
       /^A finer, quieter Sound Bath Studio would draw more/,
     );
     expect(demandAdvice(base)).toBeNull();
+  });
+});
+
+describe('an ailment with a season', () => {
+  it('comes as often over the year as one without', () => {
+    for (const c of CONDITIONS.filter((x) => x.seasons)) {
+      const of = (['winter', 'spring', 'summer', 'autumn'] as const).map((s) => c.seasons?.[s] ?? 1);
+      expect(of.reduce((a, b) => a + b) / 4, c.id).toBeCloseTo(1);
+    }
+  });
+
+  it('comes in its season and not out of it: nobody is sunburned at the Boardwalk in winter', () => {
+    const ctx = createContext(newGame('boardwalk'));
+    const lobstered = conditionOf('lobstered');
+    ctx.s.startMonth = 0;
+    /** How much more often than usual it comes on a day of the year. */
+    const on = (day: number) => {
+      ctx.s.day = day;
+      return seasonal(ctx.s, lobstered);
+    };
+    expect(on(10)).toBe(0);
+    expect(on(200)).toBeGreaterThan(on(100));
+    expect(on(100)).toBeGreaterThan(0);
+    // anything without a season comes all year round
+    expect(seasonal(ctx.s, conditionOf('sealegs'))).toBe(1);
+    /** What guests come with on a day, with nothing on offer but the plainest massage. */
+    const plain = (day: number) => {
+      ctx.s.day = day;
+      return Array.from({ length: 40 }, (_, i) => chooseCondition(ctx, 0.5, i / 40));
+    };
+    expect(plain(10)).not.toContain('lobstered');
+    expect(plain(200)).toContain('lobstered');
   });
 });

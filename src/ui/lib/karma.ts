@@ -13,6 +13,7 @@ import {
   type ItemType,
   KARMA_DECOR,
   KARMA_ITEMS,
+  opensAt,
 } from '../../core/data';
 
 /** Karma as the interface writes it, beside the karma icon. */
@@ -22,9 +23,10 @@ export function karmaText(n: number): string {
 
 /** The note on a locked item's card, beside a lock: the star that unlocks it, the karma that does, or both. */
 export function lockLabel(def: ItemDef): string {
-  if (def.unlock !== undefined && def.karma !== undefined) return `Star ${def.unlock}, or ${karmaText(def.karma)}`;
+  if (def.unlock !== undefined && def.karma !== undefined)
+    return `Star ${opensAt(def.unlock)}, or ${karmaText(def.karma)}`;
   if (def.karma !== undefined) return karmaText(def.karma);
-  return `Unlocks at star ${def.unlock ?? 0}`;
+  return `Unlocks at star ${opensAt(def.unlock ?? 0)}`;
 }
 
 /** One item in the karma shop. */
@@ -49,7 +51,7 @@ export function shopCards(p: CampaignProgress): ShopCard[] {
       icon: def.icon,
       name: def.name,
       karma: def.karma ?? 0,
-      star: def.unlock,
+      star: def.unlock === undefined ? undefined : opensAt(def.unlock),
       state: why === 'owned' ? 'owned' : why ? 'short' : 'buy',
     };
   });

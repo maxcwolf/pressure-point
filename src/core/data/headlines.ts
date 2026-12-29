@@ -105,6 +105,7 @@ export const HEADLINES: Readonly<Record<HeadlineCase, readonly string[]>> = {
   'runaway-door': [
     'Guest on "really bad" trip finds door, keeps going',
     '{guest} takes "really bad" trip out the front door',
+    'Naked guest laps the lobby; reception asks for a surname',
   ],
   'runaway-calmed': ['{staff} talks {guest} down; walls confirmed not melting'],
   'runaway-shaman': ['Shaman talks {guest} down; walls confirmed not melting'],

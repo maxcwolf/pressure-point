@@ -15,6 +15,7 @@ import {
   worsenRate,
 } from '../../src/core/sim/worsening';
 import type { Guest } from '../../src/core/state/types';
+import { withMessage } from '../../src/ui/lib/messages';
 import { heatTiles, personValue, ringsPeople } from '../../src/ui/lib/overlays';
 import { conditionNote } from '../../src/ui/lib/status';
 import { openCenter, toasts } from './helpers';
@@ -88,6 +89,24 @@ describe('a line turning poor', () => {
 });
 
 describe('a guest about to go home worse off', () => {
+  it('is one message on screen however many there are, about the worst, with one alarm', () => {
+    const { ctx, guests } = waiting();
+    guests.forEach((g, i) => {
+      daysLeft(g, 0.5 + i * 0.5);
+    });
+    warnWorsening(ctx);
+    const shown = ctx.events.reduce<ReturnType<typeof withMessage>>(
+      (all, e, id) =>
+        e.type === 'toast' ? withMessage(all, { id, text: e.text, kind: e.kind, ...(e.key && { key: e.key }) }) : all,
+      [],
+    );
+    // that, and the line they are all in turning poor
+    expect(shown).toHaveLength(2);
+    expect(shown[1]!.text).toContain(`${guests[0]!.name} will go home worse off`);
+    expect(shown[1]!.text).toContain('2 others are close behind.');
+    expect(ctx.events.filter((e) => e.type === 'sfx')).toHaveLength(1);
+  });
+
   it('is within a couple of days of running out, worst first', () => {
     const { s, guests } = waiting();
     daysLeft(guests[0]!, 1.5);
@@ -119,6 +138,11 @@ describe('a guest about to go home worse off', () => {
       level: 'alarm',
     });
     daysLeft(guests[0]!, 1.8);
+    // the next is said by name too, with how many more there are
+    warnWorsening(ctx);
+    expect(toasts(ctx.events)).toHaveLength(1);
+    expect(toasts(ctx.events)[0]).toContain(`${guests[0]!.name} will go home worse off`);
+    expect(toasts(ctx.events)[0]).toContain('1 other is close behind.');
     expect(advise(ctx).text).toContain('and 1 more is close behind');
     s.guests.length = 0;
   });

@@ -48,22 +48,32 @@ export function reviewStars(end: ReviewEnd, feelings: readonly FeelingId[]): num
   return clamp(Math.round(stars), 1, 5);
 }
 
-/** The latest of some feelings, preferring one about the visit itself to one about how it ended. */
-function telling(feelings: readonly FeelingId[]): FeelingId | undefined {
+/**
+ * The feeling most worth writing about: one about the visit itself rather than how it ended, and of those the one the
+ * latest reviews have mentioned least, so a naked runner is not passed over for one more long wait. The latest of any
+ * mentioned as little.
+ */
+function telling(feelings: readonly FeelingId[], reviews: readonly Review[]): FeelingId | undefined {
   const outcomes = Object.values(END_FEELING);
-  return feelings.filter((f) => !outcomes.includes(f)).at(-1) ?? feelings.at(-1);
+  const visit = feelings.filter((f) => !outcomes.includes(f));
+  /** How many of the latest reviews mention a feeling. */
+  const mentions = (f: FeelingId) => reviews.filter((r) => r.feelings.includes(f)).length;
+  return (visit.length ? visit : feelings).reduce<FeelingId | undefined>(
+    (best, f) => (best === undefined || mentions(f) <= mentions(best) ? f : best),
+    undefined,
+  );
 }
 
 /**
- * What a guest writes: a line about the feeling that told them most, a bad one if the visit went badly and a good one
- * if it went well; a guest asked back and made right, pleased with it, says so above all. Which of its lines is settled
+ * What a guest writes: a line about the feeling most worth writing about, a bad one if the visit went badly and a good
+ * one if it went well, by what the latest reviews have said already; a guest asked back and made right, pleased with it, says so above all. Which of its lines is settled
  * by who they are, so the same visit always reads the same.
  */
-export function reviewText(g: Guest, stars: number): string {
+export function reviewText(g: Guest, stars: number, reviews: readonly Review[] = []): string {
   const good = g.feelings.filter((f) => FEELINGS[f].good);
   const bad = g.feelings.filter((f) => !FEELINGS[f].good);
-  const said = good.includes('made-right') ? 'made-right' : telling(good);
-  const chosen = stars >= 3 ? (said ?? telling(bad)) : (telling(bad) ?? said);
+  const said = good.includes('made-right') ? 'made-right' : telling(good, reviews);
+  const chosen = stars >= 3 ? (said ?? telling(bad, reviews)) : (telling(bad, reviews) ?? said);
   if (!chosen) return stars >= 3 ? 'No complaints.' : 'Not for me.';
   const lines = FEELINGS[chosen].lines;
   return at(lines, g.id % lines.length);
@@ -75,7 +85,7 @@ export function writeReview(ctx: SimContext, g: Guest, end: ReviewEnd) {
   if (outcome) feel(g, outcome);
   const stars = reviewStars(end, g.feelings);
   const s = ctx.s;
-  s.reviews.push({ name: g.name, stars, text: reviewText(g, stars), day: s.day, feelings: [...g.feelings] });
+  s.reviews.push({ name: g.name, stars, text: reviewText(g, stars, s.reviews), day: s.day, feelings: [...g.feelings] });
   if (s.reviews.length > REVIEWS_KEPT) s.reviews.splice(0, s.reviews.length - REVIEWS_KEPT);
   afterVisit(ctx, g, stars, end === 'healed');
 }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { CONDITIONS, GUEST_WALK, ITEMS, POOR_CONDITION } from '../../src/core/data';
+import { CONDITIONS, GUEST_WALK, ITEMS, POOR_CONDITION, type Visual } from '../../src/core/data';
 import { SHOES } from '../../src/core/people';
 import type { Char } from '../../src/core/state/types';
 import { demoGuest, demoStaff, demoVisitor, LAB_LOOK } from '../../src/lab/people';
@@ -12,6 +12,7 @@ import { BUBBLE_STANDING } from '../../src/render/bubbles';
 import { applyGuestGag } from '../../src/render/gags/apply';
 import { gagFrame } from '../../src/render/gags/beats';
 import { GEODE } from '../../src/render/gags/scripts/upgrades';
+import type { Gawp } from '../../src/render/gawp';
 import { rattle } from '../../src/render/item-cues';
 import { buildCharacter, CAP_TIP, type CharRig, cureRig, topOf } from '../../src/render/models/character';
 import { HELD_SIZE } from '../../src/render/models/held';
@@ -155,21 +156,80 @@ describe('the patience a waiting guest shows', () => {
     expect(rig.body.rotation.y).toBeGreaterThan(0.5);
   });
 
-  it('turns the head of anyone near a guest on a really bad trip toward them, and nobody far off or lying down', () => {
-    /** How far round someone's head is turned, after posing them with a runner this far off to their left, or none. */
-    const turned = (c: Char, d?: number) => {
-      const rig = buildCharacter(LAB_LOOK);
-      const runners = d === undefined ? [] : [{ id: -1, x: c.x + d, y: c.y }];
-      poseChar(rig, c, 0, 1, { style: null, runners });
-      return rig.head.rotation.y;
+  /** Someone posed looking at a spectacle this far round to their left, in radians, and how else they take it. */
+  const gawping = (c: Char, yaw: number, o: Partial<Gawp & { calm: boolean }> = {}, visual?: Visual) => {
+    const rig = buildCharacter(LAB_LOOK, undefined, visual);
+    const { calm = false, ...how } = o;
+    const gawp = { yaw, amount: 1, hop: 0, close: false, clock: 0, ...how };
+    poseChar(rig, c, 0, 1, { style: null, gawp, calm });
+    return rig;
+  };
+
+  /** A guest who does this at a spectacle: a third of them each way, by their id. */
+  const who = (habit: 'point' | 'gasp' | 'crane') => ({
+    ...waiting(100),
+    id: ['point', 'gasp', 'crane'].indexOf(habit) + 3,
+  });
+
+  it('turns a guest to a spectacle, head and body, and the whole of anyone with a stiff neck', () => {
+    /** How far round the head and the body are. */
+    const turned = (c: Char, yaw: number, o = {}, visual?: Visual) => {
+      const { head, body } = gawping(c, yaw, o, visual);
+      return { head: head.rotation.y, body: body.rotation.y };
     };
-    const g = waiting(100);
-    expect(turned(g, 1.5)).toBeCloseTo(0.6);
-    expect(turned(g, -1.5)).toBeCloseTo(-0.6);
-    expect(turned(g, 6)).toBe(turned(g));
+    const g = who('crane');
+    for (const yaw of [0.5, -0.5, 1.5]) {
+      const { head, body } = turned(g, yaw);
+      expect(head + body).toBeCloseTo(yaw);
+      expect(Math.abs(head)).toBeGreaterThan(Math.abs(body));
+    }
+    expect(turned(g, 1, {}, 'stiff').head).toBeCloseTo(0);
+    expect(turned(g, 1, {}, 'stiff').body).toBeCloseTo(1);
+    // by the last looks, only partway
+    const bored = turned(g, 1, { amount: 0.25 });
+    expect(bored.head + bored.body).toBeLessThan(0.5);
+    // and someone on a table does not look
     const lying = { ...g, state: 'served', pose: 'lie' } as const;
-    expect(turned(lying, 1.5)).toBe(turned(lying));
-    expect(turned(demoStaff(LAB_LOOK, 'therapist'), -1.5)).toBeCloseTo(-0.6);
+    expect(turned(lying, 1).head).toBeCloseTo(0);
+  });
+
+  it('has a third of those looking on point at it, a third cover their mouth, and none right by it or if asked for less motion', () => {
+    const point = gawping(who('point'), 1);
+    // squared up to it, the arm out level in front
+    expect(point.body.rotation.y).toBeCloseTo(1);
+    expect(point.armR.rotation.x).toBeCloseTo(-1.5);
+    expect(gawping(who('gasp'), 1).armL.rotation.x).toBeCloseTo(-1.25);
+    for (const o of [{ close: true }, { calm: true }]) {
+      expect(gawping(who('point'), 1, o).armR.rotation.x).toBeGreaterThan(-0.5);
+      expect(gawping(who('gasp'), 1, o).armL.rotation.x).toBeGreaterThan(-0.5);
+    }
+    // nor someone with a phone in that hand
+    expect(gawping(who('point'), 1, {}, 'neck').armR.rotation.x).toBeGreaterThan(-1);
+    // arms folded in a huff come undone to do it
+    expect(gawping({ ...who('point'), patience: 30 }, 1).armR.rotation.x).toBeCloseTo(-1.5);
+  });
+
+  it('hops back from a spectacle, and lifts the feet out of its way on a bench, unless asked for less motion', () => {
+    const g = waiting(100);
+    /** How high they stand. */
+    const up = (c: Char, o: Partial<Gawp & { calm: boolean }>) => gawping(c, 0, o).body.position.y;
+    expect(up(g, { hop: 1, close: true })).toBeGreaterThan(up(g, { close: true }) + 0.2);
+    // with the hands flung up
+    expect(gawping(g, 0, { hop: 1, close: true }).armL.rotation.x).toBeCloseTo(-2.2);
+    expect(up(g, { hop: 1, calm: true })).toBeCloseTo(up(g, { calm: true }));
+    const seated = { ...g, pose: 'sit', h: 0 } as const;
+    /** How far down the left thigh is. */
+    const thigh = (o: Partial<Gawp & { calm: boolean }>) => gawping(seated, 0, o).legL.rotation.x;
+    expect(thigh({ close: true })).toBeLessThan(thigh({}) - 0.3);
+    expect(thigh({ close: true, calm: true })).toBeCloseTo(thigh({ calm: true }));
+  });
+
+  it('has whoever has seen enough look at their watch instead', () => {
+    const rig = gawping(waiting(100), 1, { amount: 0, clock: 1 });
+    // the forearm up in front, and the head down over it rather than round to the spectacle
+    expect(rig.armL.rotation.x).toBeCloseTo(-0.5);
+    expect(rig.head.rotation.x).toBeGreaterThan(0.3);
+    expect(rig.head.rotation.y).toBeCloseTo(-0.32);
   });
 });
 

@@ -6,6 +6,42 @@ What was found to be off in how the game plays, how it was measured, and what wa
 
 A month is 180 seconds of game time (30 days of 6 seconds).
 
+## 28 December 2026: the third star's content at the second, and two changes to who comes
+
+Measured with `yarn balance` against main at `c5d74a9d` (the same game as 0.37.1 for the bot: ten games replayed gave the star days and money of the run on file exactly): every campaign center, seeds 1 to 72, four years a game. A star never earned counts as month 48; differences are paired seed by seed and given with two standard errors, for seeds 1 to 36 and 37 to 72 apart. Profit is a month's, from the second year on.
+
+### 60. Everything opens at the second star: no center easier, and the third star about a month later at three
+
+**Kept** (`opensAt` in `src/core/data/rules.ts`, `unlockedUpTo` in `src/core/state/game.ts`): techniques, items and sprinklers marked for the third star open with the second. Upgrade levels and land go by the stars earned, as before.
+
+| Center             | Mean third star, months | Paired (1–36 / 37–72) | Profit a month (1–36 / 37–72) | Games lost |
+| ------------------ | ----------------------- | --------------------- | ----------------------------- | ---------- |
+| Willow Lane        | 9.8 → 9.8               | unchanged             | unchanged                     | 0 → 0      |
+| The Exchange       | 19.4 → 19.4             | unchanged             | unchanged                     | 2 → 2      |
+| The Boardwalk      | 20.1 → 21.2             | +1.9 ±0.8 / +0.3 ±1.9 | −$1.2k ±1.8k / +$2.2k ±3.2k   | 1 → 0      |
+| High Pines         | 24.5 → 25.9             | +1.2 ±2.3 / +1.6 ±1.0 | −$1.4k ±3.3k / −$1.1k ±3.8k   | 6 → 5      |
+| The Orchard Estate | 16.7 → 18.1             | +1.4 ±1.0 / +1.6 ±1.0 | −$2.0k ±4.2k / −$4.1k ±4.8k   | 4 → 4      |
+
+The first two stars are the same games to the day. The bar was that no third star should come more than a month sooner; none comes sooner at all. The likely reason for the delay, not checked, is that the bot spends on courses and kit for the new techniques while it saves for the star.
+
+### 61. A regular's usual: tried, and taken back out
+
+A regular came back with the ailment of their first visit while the center still treated it, rather than a new one each time. Measured on top of entry 60, together with the first version of entry 62.
+
+| Center             | Mean third star, months | Never earned | Treatment income a guest healed |
+| ------------------ | ----------------------- | ------------ | ------------------------------- |
+| Willow Lane        | 9.8 → 9.8               | 0 → 0        | $2,234 → $1,944                 |
+| The Exchange       | 19.4 → 22.3             | 2 → 0        | $2,100 → $1,719                 |
+| The Boardwalk      | 21.2 → 26.4             | 5 → 9        | $2,212 → $1,847                 |
+| High Pines         | 25.9 → 32.5             | 9 → 21       | $2,303 → $1,992                 |
+| The Orchard Estate | 18.1 → 16.9             | 4 → 2        | $3,834 → $3,674                 |
+
+**Not kept.** Regulars are taken on early, when the center gives little but the plainest massage, and they went on asking for it once better was on offer: massage went from 53 to 67% of High Pines' heals. A usual that only shows in words, in a greeting or a review, would cost nothing.
+
+### 62. Sunburn keeps to the sun: no difference, once it averages out
+
+**Kept** (`seasons` on `lobstered` in `src/core/data/conditions.ts`): at The Boardwalk nobody is Lobstered in winter, and 2.4 times as many are in summer. The first multipliers averaged 0.75 over the year, which took guests away, and the third star came +0.3 ±3.4 / +3.9 ±3.1 months later. A unit test now holds them to 1. Averaging 1, on top of entry 60: third star −0.4 ±2.6 / +1.6 ±4.1 months, median 19.2 → 19.1, profit −$1.8k ±3.3k / −$0.3k ±3.9k. Games lost went from 0 to 3 of 72 (seeds 14, 17 and 69, all a year or more after their third star; main loses 1), and games that never earn the third star from 5 to 3. No other center has the ailment, and eight games replayed at the other four came out the same.
+
 ## 7 November 2026, night: an Expert perk for those who heal nobody
 
 Measured as entry 58, on main at `a37d9464` against entry 58's run with perks (`f9d8d7c3`, the same game as 0.36.2): every campaign center, seeds 1 to 72, four years a game, the bot choosing as a staff member left to wait would.

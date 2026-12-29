@@ -110,6 +110,7 @@ export function runLoop({
     ui.refreshPayday();
     // the messages on the right fade in their own time, which stands still while the game is paused
     ui.tickToasts(dt);
+    ui.tickLesson(dt);
     if (refresh.due(dt)) ui.update();
     sinceSave += dt;
     // with autosaving set to only on leaving, the game is saved as it is left or hidden

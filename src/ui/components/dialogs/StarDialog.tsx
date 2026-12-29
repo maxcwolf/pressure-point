@@ -67,7 +67,9 @@ export function StarDialog() {
   const enabled = sim.enabled.bind(sim);
   // with everything unlocked from the start, a star opens nothing new
   const rooms = sim.s.unlockAll ? '' : newRoomsText(n, enabled, sim.s.center);
-  const treatments = sim.s.unlockAll ? [] : treatmentsUnlockedAt(n, enabled, sim.s.opened);
+  const treatments = sim.s.unlockAll
+    ? []
+    : treatmentsUnlockedAt(n, enabled, sim.s.opened, centerOf(sim.s).unlockedFrom);
   // karma comes with a campaign star the first time it is earned; a replay that only matches the best earns none
   // (worked out once, as the dialog opens, since an autosave while it is open records the star)
   const [karma] = useState(
@@ -123,8 +125,8 @@ export function StarDialog() {
           ))}
           .
           <br />
-          Guests who need them will start arriving. Train your staff in a Training Room and check the Treatments menu
-          for equipment.
+          Guests who need them start arriving once you have someone trained, and any equipment they take. Send your
+          staff to a Training Room, and see the Treatments menu for the rest.
         </p>
       )}{' '}
       {karma && (

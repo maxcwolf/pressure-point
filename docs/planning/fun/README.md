@@ -9,7 +9,9 @@ Checked 2 November 2026:
 - **In 0.35.0** (28 October 2026): the staff quirks ([options/staff](options/staff/index.html)), the symptom models ([options/symptoms](options/symptoms/index.html)), and the first slice of ailments going around at The Exchange, off behind Feature testing in Settings ([whats-going-around.md](whats-going-around.md), [options/research-drip](options/research-drip/index.html)).
 - **In 0.36.0** (1 November 2026): [The Local Rag](the-local-rag.md), headline and paper together, printed quarterly rather than monthly, and accidents on the floor ([options/accidents](options/accidents/index.html)). The same release brought the reasons a treatment failed, a warning before the first inspection fine with three cheaper bribes, and Continue and Restart in the campaign with the offer to move on at the third star, which came from play rather than from this list.
 
-Not built yet: everything else here, Grand Occasions' first phase (the third star's content at the second star) included.
+- **After 0.37.1**: Grand Occasions' first phase, the third star's content at the second star ([balance log](../../balance/log.md), entry 60).
+
+Not built yet: everything else here.
 
 The core loop is solid and enjoyable. This list looks for what would make the game more fun and more its own: funnier, more surprising, with more stories, and less like any other management game. It draws on the Two Point games, Theme Hospital and other good games.
 
@@ -134,7 +136,7 @@ Build **the third-star unlock**, **the Rag's headline** and **the horoscope**. A
 
 Each step ships alone.
 
-1. **Third-star content at the second star** (S, Grand Occasions phase 1). Today the most exotic content in the game (Distance Reiki, Chakra Balancing, Overtone Chanting, the Ayahuasca Ceremony, the Vision Quest, the Gong of Last Resort, the Spirit Fog Machine, sprinklers) opens with the last star and is never used to earn anything. Only techniques, items and sprinklers move. Upgrade level 3 and the third-star plots go by stars earned and stay. The Orchard Estate's rule needs care. It needs a bot rerun.
+1. **Third-star content at the second star** (S, Grand Occasions phase 1). _Built after 0.37.1._ Until then the most exotic content in the game (Distance Reiki, Chakra Balancing, Overtone Chanting, the Ayahuasca Ceremony, the Vision Quest, the Gong of Last Resort, the Spirit Fog Machine, sprinklers) opens with the last star and is never used to earn anything. Only techniques, items and sprinklers move. Upgrade level 3 and the third-star plots go by stars earned and stay. The Orchard Estate's rule needs care. It needs a bot rerun.
 2. **The Rag's headline** (S). _Built in 0.36.0, with the paper._
 3. **ZenMart's warnings** (S): a toast before each sale and each job offer, which today come with no warning at all. This breaks the warned-ahead rule. It is Kyle's first slice, and needs no Kyle.
 4. **The monthly horoscope** (M).

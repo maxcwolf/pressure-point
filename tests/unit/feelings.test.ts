@@ -46,6 +46,19 @@ describe('a review', () => {
     expect(reviewText(g, 4)).toBe('No complaints.');
   });
 
+  it('is about whatever the latest reviews have said least of, not the last thing to happen', () => {
+    const { g } = withGuest();
+    /** A review by someone who felt this. */
+    const said = (...feelings: FeelingId[]): Review => ({ name: 'Ada Twinge', stars: 2, text: '', day: 1, feelings });
+    g.feelings = ['freaked', 'long-wait'];
+    expect(FEELINGS['long-wait'].lines).toContain(reviewText(g, 2, []));
+    const tired = [said('long-wait'), said('long-wait', 'litter'), said('freaked')];
+    expect(FEELINGS.freaked.lines).toContain(reviewText(g, 2, tired));
+    // and asked back and made right, they say so whatever everyone else has said
+    g.feelings = ['made-right', 'pleasant'];
+    expect(FEELINGS['made-right'].lines).toContain(reviewText(g, 5, [said('made-right')]));
+  });
+
   it('is filed as they go, keeping only the latest', () => {
     const { s, g, ctx } = withGuest();
     s.reviews = [];

@@ -17,6 +17,7 @@ import {
   FOLLOWING,
   INSPECTION_FIRST_DAY,
   type ItemType,
+  LAST_OPENS_AT,
   MISHAP_FIRST_DAY,
   MISHAP_GAP_DAYS,
   MODALITIES,
@@ -322,10 +323,15 @@ export const itemStart = () =>
 export const roomStart = () =>
   ({ windows: [], done: false, priority: false, vibes: 0, claimedBy: 0 }) satisfies Partial<Room>;
 
-/** The star whose rooms, items and treatments are unlocked so far: every one, in a game with everything unlocked. */
+/**
+ * The star whose rooms, items and treatments are unlocked so far: every one, in a game with everything unlocked. The
+ * second star opens the last one's too. Upgrade levels and plots of land go by the stars earned (`starsEarned`).
+ */
 export function unlockedUpTo(s: GameState): number {
-  // a center can open with some of what the stars bring already open
-  return s.unlockAll ? Infinity : Math.max(s.stars, CENTERS[s.center].unlockedFrom ?? 0);
+  if (s.unlockAll) return Infinity;
+  const earned = s.stars >= LAST_OPENS_AT ? CENTERS[s.center].goals.length : s.stars;
+  // a center can open with some of what the stars bring already open, but only a star earned there opens the last
+  return Math.max(earned, CENTERS[s.center].unlockedFrom ?? 0);
 }
 
 /** Whether a technique is open in this game by now: its star is reached, or an ailment going around opened it early. */
